@@ -4960,7 +4960,7 @@ const MP={lots:new Map(),/* lotId -> {uid,pid,n,sign,uids:[]} */land:{},/* uid -
   pend:null,told:new Set(),/* my car ask */gifts:new Map(),seenAsk:new Set(),seenGift:new Set(store.get('lul6.giftsGot')||[])};
 const mpUid=()=>window.FBX&&FBX.uid;
 /* which version of the game this is, so friends can check they match */
-const LUL_VER='10 Dec 7:15pm';
+const LUL_VER='10 Dec 8pm';
 {const cn=document.getElementById('cloudNote');if(cn){const v=document.createElement('p');v.id='verNote';v.style.cssText='font-size:11px;opacity:.55;margin:4px 0 0;text-align:center';v.textContent=`Version ${LUL_VER} · ${window.LUL_WEB?'website':'Claude'}`;cn.after(v);}}
 NET.ext=NET.ext||{};
 
@@ -5004,7 +5004,8 @@ function mpClearAll(){for(const [id] of [...MP.lots]){const q=PLOTS.find(p=>p.id
 function mpStart(){if(!window.FBX||!NET.code||MP.on)return;MP.on=true;MP.lastMine='';MP.ref=FBX.db.ref('rooms/lulland-'+NET.code);
   try{MP.ref.child(mpUid()).onDisconnect().remove();}catch(e){}mpPublish(true);
   MP.cb=MP.ref.on('value',s=>{const v=s.val()||{};const me=mpUid();
-    for(const uid of Object.keys(MP.land))if(!v[uid])mpDropUser(uid);
+    MP.mineThere=!!v[me];
+    /* a friend's land only goes when they've really left the game, not when their connection blips */
     for(const [uid,e] of Object.entries(v)){if(uid===me||!e||typeof e.s!=='string')continue;if(MP.land[uid]===e.s)continue;MP.land[uid]=e.s;
       let d=null;try{d=JSON.parse(e.s);}catch(er){continue;}if(world&&mode!=='menu')mpStamp(uid,d);}});}
 function mpStop(){if(!MP.on)return;MP.on=false;try{MP.ref.off('value',MP.cb);MP.ref.child(mpUid()).remove();}catch(e){}MP.ref=null;mpClearAll();NET.ext={};MP.pend=null;}
@@ -5013,12 +5014,17 @@ function mpStop(){if(!MP.on)return;MP.on=false;try{MP.ref.off('value',MP.cb);MP.
 {const sm=showMenu;showMenu=function(){mpClearAll();MP.land={};return sm.apply(this,arguments);};}
 {const ow=openWorld;openWorld=function(){const r=ow.apply(this,arguments);if(MP.on){MP.land={};MP.lastMine='';setTimeout(()=>{if(!MP.ref)return;MP.ref.once('value',s=>{const v=s.val()||{};for(const [uid,e] of Object.entries(v)){if(uid===mpUid()||!e||typeof e.s!=='string')continue;MP.land[uid]=e.s;try{mpStamp(uid,JSON.parse(e.s));}catch(er){}}});mpPublish(true);},1500);}return r;};}
 /* my land changes as I build: send it again every few seconds when it changed */
-ANIMS.push(dt=>{if(!MP.on||!world||mode==='menu')return;MP.pubT-=dt;if(MP.pubT>0)return;MP.pubT=4;mpPublish(false);
+ANIMS.push(dt=>{if(!MP.on||!world||mode==='menu')return;MP.pubT-=dt;if(MP.pubT>0)return;MP.pubT=4;mpPublish(MP.mineThere===false);
+  /* friends who left the game for good */
+  for(const uid of Object.keys(MP.land))if(!NET.peers.some(p=>p.by===uid)){MP.gone=MP.gone||{};MP.gone[uid]=(MP.gone[uid]||0)+4;if(MP.gone[uid]>=20){delete MP.gone[uid];mpDropUser(uid);}}else if(MP.gone)delete MP.gone[uid];
   /* tag friends' cars so they need asking */
   for(const v of VEHS)if(v.uid!=null&&MP.FRV.has(v.uid))v.friendCar=MP.FRV.get(v.uid);});
 
 /* ---- where am I: on my own land, visiting a friend's, or out in town ---- */
-function mpPres(P){P.v=LUL_VER;P.w=window.LUL_WEB?1:0;if(!MP.on)return;Object.assign(P,NET.ext||{});if(curInt)return;const q=plotAtXZ(pl.x,pl.z);if(!q)return;
+function mpPres(P){P.v=LUL_VER;P.w=window.LUL_WEB?1:0;if(!MP.on)return;
+  /* online presence keeps old fields until they're cleared, so clear what's no longer true (otherwise friends see you frozen where you last were) */
+  P.o=null;MP.extKeys=MP.extKeys||new Set();for(const k of MP.extKeys)if(!(NET.ext&&k in NET.ext))P[k]=null;for(const k in (NET.ext||{}))MP.extKeys.add(k);
+  Object.assign(P,NET.ext||{});if(curInt)return;const q=plotAtXZ(pl.x,pl.z);if(!q)return;
   if(q.friend)P.o={k:'v',u:q.friend.uid,id:q.friend.pid,dx:+(pl.x-q.x0).toFixed(2),dz:+(pl.z-q.z0).toFixed(2)};
   else if(world.plots&&world.plots[q.id]&&!q.apt)P.o={k:'o',id:q.id,dx:+(pl.x-q.x0).toFixed(2),dz:+(pl.z-q.z0).toFixed(2)};}
 function mpMap(p,P){const o=P.o;if(!MP.on||!o||typeof o!=='object')return null;const me=mpUid();
