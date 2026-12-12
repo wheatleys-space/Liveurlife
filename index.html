@@ -4967,7 +4967,7 @@ const MP={lots:new Map(),/* lotId -> {uid,pid,n,sign,uids:[]} */land:{},/* uid -
   pend:null,told:new Set(),/* my car ask */gifts:new Map(),seenAsk:new Set(),seenGift:new Set(store.get('lul6.giftsGot')||[])};
 const mpUid=()=>window.FBX&&FBX.uid;
 /* which version of the game this is, so friends can check they match */
-const LUL_VER='12 Dec 8pm';
+const LUL_VER='12 Dec 8:30pm';
 {const cn=document.getElementById('cloudNote');if(cn){const v=document.createElement('p');v.id='verNote';v.style.cssText='font-size:11px;opacity:.55;margin:4px 0 0;text-align:center';v.textContent=`Version ${LUL_VER} · ${window.LUL_WEB?'website':'Claude'}`;cn.after(v);}}
 NET.ext=NET.ext||{};
 
@@ -5633,7 +5633,22 @@ let slAskT=0;ANIMS.push(dt=>{if(!world||!world.babies||mode==='menu')return;cons
   F.slAsk=world.day;const R=anyOf(L);R.friend=anyOf(FRIENDS[R.k.g==='girl'?'girl':'boy']);R.ask='sleep';kSay(R,`Can ${R.friend} sleep over tonight? Pleeease? 🛌`,6000);});
 /* yes / no buttons when you're standing next to them */
 {const _ca=computeActs;computeActs=function(){const A=_ca.apply(this,arguments);try{if(!world||pl.driving)return A;for(const R of KR.values()){if(R.ask!=='sleep'||!R.g.visible)continue;if(Math.hypot(R.x-pl.x,R.z-pl.z)>3)continue;
-  return [[`Yes, ${R.friend} can sleep over 🛌`,()=>sleepYes(R)],['No sleepover tonight',()=>{R.ask=null;R.friend=null;kSay(R,'Aww okay 😔');}]].concat(A);}}catch(e){}return A;};}
+  return [[`Yes, ${R.friend} can sleep over 🛌`,()=>sleepYes(R)],['No sleepover tonight',()=>{R.ask=null;R.friend=null;kSay(R,'Aww okay 😔');}]];}}catch(e){}return A;};}
+/* ================= Pick a kid: when several buttons are the same thing for different kids ("Sign up Lily...", "Sign up Max..."),
+   show one button that opens a list of your kids, so you choose exactly who ================= */
+{const _ca=computeActs;computeActs=function(){const A=_ca.apply(this,arguments);try{if(!world||!world.babies||world.babies.length<2||!A||A.length<2)return A;
+  const names=kids().map(k=>k.name).filter(Boolean).sort((a,b)=>b.length-a.length);const groups=new Map(),order=[];
+  A.forEach((a,i)=>{if(!a||typeof a[0]!=='string'){order.push({a});return;}const n=names.find(n=>a[0].includes(n));if(!n){order.push({a});return;}
+    const t=a[0].replace(n,'\u0001');let G=groups.get(t);if(!G){G={t,list:[]};groups.set(t,G);order.push({G});}G.list.push({n,a});});
+  const out=[];for(const o of order){if(o.a){out.push(o.a);continue;}const G=o.G;if(G.list.length<2){out.push(G.list[0].a);continue;}
+    const lbl=G.t.replace('\u0001','a kid')+' 👧👦';out.push([lbl,()=>kidPick(G.t.replace('\u0001','…'),G.list)]);}
+  return out;}catch(e){console.error(e);return A;}};}
+function kidPick(title,list){const d=mpAsk(`<b>${esc(title)}</b><br>Which kid?`,list.map(({n,a})=>{const k=kids().find(k=>k.name===n);const ic=k&&k.g==='girl'?'👧':'👦';return {t:`${ic} ${n}${k?' ('+kYears(k)+')':''}`,f:()=>a[1]()};}).concat([{t:'Cancel'}]));d.style.top='12%';d.style.maxHeight='80vh';d.style.overflow='auto';}
+/* only two buttons fit on screen, so when there are more, the second one becomes "More…" and lists the rest */
+const actView=A=>A.length>2?[A[0],[`More… (${A.length-1} more)`,()=>moreActs(A.slice(1))]]:A;
+function moreActs(L){const d=mpAsk('<b>What would you like to do?</b>',L.map(a=>({t:a[0],f:()=>a[1]()})).concat([{t:'Cancel'}]));d.style.top='10%';d.style.maxHeight='82vh';d.style.overflow='auto';const r=d.lastElementChild;if(r){r.style.flexDirection='column';r.style.alignItems='stretch';}}
+doAct=function(i){const A=actView(computeActs());if(!A[i])return;A[i][1]();acts=[];actKey='';};
+updActs=function(){const A=actView(computeActs());const key=A.map(a=>a[0]).join('|');acts=A;if(key===actKey)return;actKey=key;const b1=$('#bAct'),b2=$('#bAct2');b1.hidden=!A[0];b2.hidden=!A[1];if(A[0])b1.textContent=A[0][0]+(TOUCH?'':' (E)');if(A[1])b2.textContent=A[1][0]+(TOUCH?'':' (F)');};
 /* ================= thumbnails ================= */
 let TR=null,tsc=null,tcam=null;const THUMB={};
 function thumb(id){if(THUMB[id])return THUMB[id];
