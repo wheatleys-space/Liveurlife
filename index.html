@@ -4960,7 +4960,7 @@ const MP={lots:new Map(),/* lotId -> {uid,pid,n,sign,uids:[]} */land:{},/* uid -
   pend:null,told:new Set(),/* my car ask */gifts:new Map(),seenAsk:new Set(),seenGift:new Set(store.get('lul6.giftsGot')||[])};
 const mpUid=()=>window.FBX&&FBX.uid;
 /* which version of the game this is, so friends can check they match */
-const LUL_VER='12 Dec 3:30pm';
+const LUL_VER='12 Dec 5pm';
 {const cn=document.getElementById('cloudNote');if(cn){const v=document.createElement('p');v.id='verNote';v.style.cssText='font-size:11px;opacity:.55;margin:4px 0 0;text-align:center';v.textContent=`Version ${LUL_VER} · ${window.LUL_WEB?'website':'Claude'}`;cn.after(v);}}
 NET.ext=NET.ext||{};
 
@@ -5332,6 +5332,129 @@ ANIMS.push((dt,t)=>{if(!world||!world.babies)return;dt=Math.min(dt,.05);const no
         if(u>=1)P.y=Math.max(.24,3.05-4*(P.st-.9));R.g.rotation.y=Math.atan2(hx-R.x,hz-R.z);animChar(R.m,'idle',t,1);if(P.st>2.2){P.tx=null;if(Math.random()<.5)kSay(R,anyOf(['Swish! 🏀','Nothing but net!','Got it! 😎']),1300);}}}
     R.y=0;R.g.position.set(R.x,0,R.z);P.bm.position.set(P.x,P.y,P.z);}});
 WHERE.kprac='Practising sport ⚽';WHERE.sport='At their game 🏆';
+/* ================= Gymnastics: South City Gymnastics =================
+   One-button apparatus games in the style of Gym High Bar: hold to swing, flip and tuck; let go to release and open up.
+   High bar, uneven bars, vault, beam and floor. Sunday is Gymnastics Comp day: a random routine, judged, with medals. */
+const GYMB={x0:150,z0:-356,x1:182,z1:-330};PLACES.push(['Gymnastics','🤸',166,-328]);
+const GYMEV={hb:{n:'High bar',ic:'🤸'},ub:{n:'Uneven bars',ic:'🤸‍♀️'},vault:{n:'Vault',ic:'🏃'},beam:{n:'Beam',ic:'🧘'},floor:{n:'Floor',ic:'🤾'}};
+const GYMHELP={hb:'Hold to swing higher. Let go to release the bar. In the air: hold to tuck and flip, let go to open up. Fly back to the bar to catch it, or land on your feet to finish!',
+  ub:'Same as high bar, but there are two bars to catch. Hold to swing, let go to release. Tuck to flip, open up to catch or land!',
+  vault:'Tap when you reach the springboard. Hold to flip, let go to open up and land on your feet.',
+  beam:'Tap to jump. Hold to flip, let go to land back on the beam. Near the end, tap to dismount!',
+  floor:'Three tumbling passes. Tap at the yellow line to take off. Hold to flip, let go to land.'};
+function gymD(){world.gym=world.gym||{me:0,kids:[],medals:[],best:{},last:-1};return world.gym;}
+const gymCompOn=()=>wday()===6&&world.time*24>=10&&world.time*24<14&&gymD().last!==world.day;
+{const bw=buildWorld;buildWorld=function(){const r=bw.apply(this,arguments);try{building({x0:GYMB.x0,z0:GYMB.z0,x1:GYMB.x1,z1:GYMB.z1,h:8,kind:'plain',col:'#e8f0ff',face:'s',name:'South City Gymnastics',sign:'#8a5cff',awn:'#ff5d8f',spot:{kind:'shop',id:'gymcentre',label:'Go into South City Gymnastics 🤸'}});}catch(e){console.error(e);}return r;};}
+mkInt('gymcentre',{n:'South City Gymnastics',w:30,d:20,h:6,floor:'fwood',wall:'#eef3ff',skirt:'#8a5cff',ent:[15,1.7],build(I){
+  I.sign('South City Gymnastics','#8a5cff',6,15,4.6,19.95,Math.PI);const blue=M('#4d7cff'),st=M('#c9ced6'),wd=M('#e8c896'),mat=M('#2f6bff');
+  bx(I.st,9,.08,9,8,0,12.5,mat);I.spot(8,12.5,()=>gymSpotActs('floor'));
+  bx(I.st,.15,2.7,.15,18,0,5,st);bx(I.st,.15,2.7,.15,22,0,5,st);bx(I.st,4.2,.08,.08,20,2.65,5,st);bx(I.st,3,.1,2,20,0,5,blue);I.spot(20,6.5,()=>gymSpotActs('hb'));
+  bx(I.st,.15,1.7,.15,24,0,10,st);bx(I.st,.15,2.5,.15,24,0,13,st);bx(I.st,.15,1.7,.15,27,0,10,st);bx(I.st,.15,2.5,.15,27,0,13,st);bx(I.st,3.2,.08,.08,25.5,1.65,10,st);bx(I.st,3.2,.08,.08,25.5,2.45,13,st);bx(I.st,4,.1,5,25.5,0,11.5,blue);I.spot(25.5,15,()=>gymSpotActs('ub'));
+  bx(I.st,6,.12,.14,20,1.15,15.5,wd);bx(I.st,.1,1.15,.1,17.6,0,15.5,st);bx(I.st,.1,1.15,.1,22.4,0,15.5,st);I.spot(20,17,()=>gymSpotActs('beam'));
+  bx(I.st,1,.08,10,3,0,8,M('#5b6270'));bx(I.st,1.2,1.25,1,3,0,2.6,M('#8a5cff'));bx(I.st,1,.2,.8,3,0,4.2,M('#ff9f43'));I.spot(4.5,7,()=>gymSpotActs('vault'));
+  I.spot(14,3.5,()=>gymDeskActs());bx(I.st,3,1.1,.8,14,0,4.5,M('#ff5d8f'));I.sign('Gym Club desk','#ff5d8f',2.4,14,2.2,4.95,0);}});
+function gymSpotActs(ev){return[[`Play ${GYMEV[ev].n.toLowerCase()} ${GYMEV[ev].ic}`,()=>gymStart([ev],false)]];}
+function gymDeskActs(){const D=gymD(),A=[];
+  if(gymCompOn()&&D.me)A.push(['Enter today\'s competition 🏅',()=>gymStart(shuffle(['vault',anyOf(['hb','ub']),'beam','floor']).slice(0,3),true)]);
+  if(!D.me)A.push(['Join the gymnastics club (40 coins) 🤸',()=>{if(world.coins<40){toast('You need 40 coins');return;}world.coins-=40;D.me=1;updHUD();save();toast('Welcome to the club! Competitions are every Sunday, 10am to 2pm 🏅',4500);}]);
+  for(const kk of kids())if(kStage(kk)!=='baby'&&!D.kids.includes(kk.name))A.push([`Sign up ${kk.name} for gymnastics 🤸`,()=>{D.kids.push(kk.name);save();const R=KR.get(kk);if(R)kSay(R,'Yay! Gymnastics! 🤸');toast(`${kk.name} is in the club! Competitions are every Sunday 🏅`,3500);}]);
+  A.push(['My medals 🏅',()=>{const m=D.medals;toast(m.length?`Your medals: ${m.slice(-12).join(' ')} · Best scores: ${Object.entries(D.best).map(([k,v])=>GYMEV[k].n+' '+v.toFixed(3)).join(', ')}`:'No medals yet. Enter a Sunday competition! 🏅',6000);}]);
+  return A;}
+/* Sunday: say it's comp day, and kids' results */
+let gyT=0;ANIMS.push(dt=>{if(!world||mode==='menu')return;gyT-=dt;if(gyT>0)return;gyT=1;const F=world.flags||(world.flags={}),h=world.time*24,D=gymD();
+  if(wday()===6&&h>=9&&h<14&&F.gymday!==world.day){F.gymday=world.day;toast('It\'s Sunday, Gymnastics Comp Day! 🤸 Competitions 10am to 2pm at South City Gymnastics',6000);}
+  if(wday()===6&&h>=14&&F.gymkids!==world.day&&D.kids.length){F.gymkids=world.day;for(const n of D.kids){const R=[...KR.values()].find(R=>R.k.name===n);if(!R)continue;const pl=1+Math.floor(Math.random()*5),sc=(11+Math.random()*3).toFixed(3);fLog(n,pl<=3?`I came ${['1st 🥇','2nd 🥈','3rd 🥉'][pl-1]} at gymnastics with ${sc}! 🤸`:`I got ${sc} at gymnastics today and came ${pl}th. Next time! 🤸`);}}});
+{const uc=updClock;updClock=function(){uc.apply(this,arguments);try{if(wday()===6){const el=$('#clock');el.textContent=el.textContent.replace(/^Sun/,'Sun 🤸');}}catch(e){}};}
+
+/* ================= the apparatus game ================= */
+let GY=null;const GG=12,RR=.95;
+function gymUI(){let d=$('#gymUI');if(d)return d;d=document.createElement('div');d.id='gymUI';d.style.cssText='position:fixed;inset:0;z-index:70;background:#dfe8ff;touch-action:none;user-select:none;-webkit-user-select:none';
+  d.innerHTML='<canvas id="gymC" style="position:absolute;inset:0;width:100%;height:100%"></canvas><div id="gymTop" style="position:absolute;top:10px;left:0;right:0;text-align:center;font:700 18px/1.3 inherit;color:#1f2340;pointer-events:none"></div><div id="gymHelp" style="position:absolute;bottom:18px;left:50%;transform:translateX(-50%);width:min(560px,92vw);text-align:center;font:600 14px/1.35 inherit;color:#1f2340;background:rgba(255,255,255,.85);border-radius:12px;padding:8px 12px;pointer-events:none"></div><button type="button" id="gymX" class="btn sm" style="position:absolute;top:10px;right:10px">Exit</button><div id="gymRes" hidden style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;border-radius:18px;padding:16px 20px;box-shadow:0 12px 40px rgba(20,24,60,.3);width:min(380px,92vw);text-align:center"></div>';
+  document.body.appendChild(d);const down=e=>{if(e.target.closest('button')||e.target.closest('#gymRes'))return;e.preventDefault();gyPress(true);},up=e=>{if(e.target.closest('button'))return;gyPress(false);};
+  d.addEventListener('pointerdown',down);d.addEventListener('pointerup',up);d.addEventListener('pointercancel',up);
+  addEventListener('keydown',e=>{if(GY&&e.key===' '){e.preventDefault();if(!e.repeat)gyPress(true);}});addEventListener('keyup',e=>{if(GY&&e.key===' ')gyPress(false);});
+  $('#gymX').addEventListener('click',()=>gymClose());d.addEventListener('click',e=>{const b=e.target.closest('[data-gy]');if(!b)return;const a=b.dataset.gy;if(a==='again')gymStart(GY.list,GY.comp,GY.idx,GY.tot);else if(a==='next')gymStart(GY.list,true,GY.idx+1,GY.tot);else gymClose();});return d;}
+function gymStart(list,comp,idx,tot){idx=idx||0;const ev=list[idx];const d=gymUI();d.hidden=false;$('#gymRes').hidden=true;
+  GY={list,comp,idx,tot:tot||[],ev,hold:false,t:0,D:0,ded:0,log:[],done:false,giants:0,pass:0,float:[],lastTurn:0,
+    bars:ev==='hb'?[[0,2.7]]:ev==='ub'?[[-.9,1.7],[.9,2.5]]:[],s:null};
+  const S=GY;if(ev==='hb'||ev==='ub'){const b=S.bars[S.bars.length-1];S.s={m:'hang',bar:b,th:0,om:0,started:false};}
+  else if(ev==='vault')S.s={m:'run',x:-9,v:2,board:-1,table:1};
+  else if(ev==='floor')S.s={m:'run',x:-7,v:2,line:-2};
+  else if(ev==='beam')S.s={m:'walk',x:-2.6,y:1.25,bx0:-2.8,bx1:2.8};
+  $('#gymTop').innerHTML=`${comp?`🏅 Competition · event ${idx+1} of ${list.length}<br>`:''}${GYMEV[ev].ic} ${GYMEV[ev].n}`;$('#gymHelp').textContent=GYMHELP[ev];
+  cancelAnimationFrame(S.raf);let last=performance.now();const loop=now=>{if(GY!==S)return;const dt=Math.min(.033,(now-last)/1000);last=now;gyStep(dt);gyDraw();S.raf=requestAnimationFrame(loop);};S.raf=requestAnimationFrame(loop);}
+function gymClose(){if(GY)cancelAnimationFrame(GY.raf);GY=null;const d=$('#gymUI');if(d)d.hidden=true;}
+function gyPress(on){const S=GY;if(!S||S.done)return;const was=S.hold;S.hold=on;const s=S.s;
+  if(on&&!was){if(s.m==='hang'){s.started=true;}
+    else if(s.m==='run'&&S.ev==='vault'){const d=Math.abs(s.x-s.board);if(d<1.4)gyTake(1-d/1.4,4+1.5*(1-d/1.4),7.5+3*(1-d/1.4),-1);else toast('Tap right at the springboard!',1200);}
+    else if(s.m==='run'&&S.ev==='floor'){const d=Math.abs(s.x-s.line);if(d<1.4)gyTake(1-d/1.4,3.5,6.5+3.2*(1-d/1.4),1);else toast('Tap at the yellow line!',1200);}
+    else if(s.m==='walk'){const end=s.x>s.bx1-.9;if(end)gyTake(1,1.8,6.5,1,true);else gyTake(1,.7,4.8,1);}}
+  if(!on&&was&&s.m==='hang'&&s.started&&Math.abs(s.om)>1){gyRelease();}}
+/* leave the ground: q is timing quality, dir is spin direction */
+function gyTake(q,vx,vy,dir,dismount){const S=GY,s=S.s,y0=S.ev==='beam'?s.y+RR:RR;S.s={m:'air',x:s.x,y:y0,vx,vy,ph:0,sp:dir*(6.2+1.5*q),ph0:0,q,from:S.ev,dismount:!!dismount,beam:S.ev==='beam'?{y:s.y,x0:s.bx0,x1:s.bx1}:null,tt:0,tuck:false};}
+function gyRelease(){const S=GY,s=S.s,b=s.bar,x=b[0]+RR*Math.sin(s.th),y=b[1]-RR*Math.cos(s.th);const vx=s.om*RR*Math.cos(s.th),vy=s.om*RR*Math.sin(s.th);
+  S.s={m:'air',x,y,vx,vy,ph:s.th,ph0:s.th,sp:s.om,fromBar:b,tt:0,tuck:false};}
+const wrapA=a=>{a=(a+Math.PI)%(2*Math.PI);if(a<0)a+=2*Math.PI;return a-Math.PI;};
+function gyFloat(t,c){GY.float.push({t,c:c||'#1f2340',life:1.6});}
+function gyStep(dt){const S=GY;if(!S||S.done)return;S.t+=dt;const s=S.s;
+  if(s.m==='hang'){/* swinging: hold at the bottom of the swing to build up */const a=-(GG/RR)*Math.sin(s.th)-.12*s.om;s.om+=a*dt;
+    if(S.hold&&s.started){if(Math.abs(s.om)<.4)s.om+=2.5*dt*(s.om>=0?1:-1)+(s.om===0?.6:0);else if(Math.cos(s.th)>.6)s.om+=3.4*dt*Math.sign(s.om);}
+    s.om=Math.max(-9,Math.min(9,s.om));s.th+=s.om*dt;const turn=Math.floor((s.th+Math.PI)/(2*Math.PI));if(turn!==S.lastTurn){S.lastTurn=turn;S.giants++;if(S.giants<=10)S.D+=.2;gyFloat('Giant swing! +0.2','#2f6bff');}
+    if(S.t>60&&!S.done){S.ded+=.5;gyFloat('Too long! Let go to dismount');S.t=40;}return;}
+  if(s.m==='stand'){if(s.w!=null){s.w-=dt;if(s.w<=0)S.s={m:'run',x:-7,v:2,line:-2};}return;}
+  if(s.m==='run'){s.v=Math.min(8,s.v+5*dt);s.x+=s.v*dt;const lim=S.ev==='vault'?s.board+1.4:s.line+1.4;if(s.x>lim){toast(S.ev==='vault'?'Missed the springboard! Run again':'Missed the line! Run again',1300);S.ded+=.3;s.x=S.ev==='vault'?-9:-7;s.v=2;}return;}
+  if(s.m==='walk'){s.x+=.8*dt;if(s.x>s.bx1-.1){gyTake(.4,1.5,4,1,true);S.ded+=.3;gyFloat('Dismount! (a bit late)');}return;}
+  if(s.m==='air'){s.tt+=dt;const tuck=S.hold;s.tuck=tuck;s.vy-=GG*dt;s.x+=s.vx*dt;s.y+=s.vy*dt;s.ph+=s.sp*(s.fromBar?(tuck?2.3:1):(tuck?1:.08))*dt;
+    /* catch a bar: hands near the bar and body open */
+    const hx=s.x-RR*Math.sin(s.ph),hy=s.y+RR*Math.cos(s.ph);
+    if(!tuck&&s.tt>.3)for(const b of S.bars){if(Math.hypot(hx-b[0],hy-b[1])<.42){const fl=Math.floor((Math.abs(s.ph-s.ph0)+.7)/(2*Math.PI));const nm=fl===0?'Tkatchev':fl===1?'Kovacs':'Double Kovacs';
+      S.D+=.6+.4*fl;gyFloat(`${nm}! Caught it! +${(.6+.4*fl).toFixed(1)}`,'#22a35a');S.s={m:'hang',bar:b,th:Math.atan2(s.x-b[0],-(s.y-b[1])),om:Math.max(-9,Math.min(9,s.sp*(tuck?2.3:1))),started:true};S.lastTurn=Math.floor((S.s.th+Math.PI)/(2*Math.PI));return;}}
+    /* land */
+    const groundY=s.beam&&!s.dismount?s.beam.y:0,feetY=s.y-RR*Math.cos(s.ph)*(tuck?.55:1);
+    if(s.vy<0&&(feetY<=groundY||s.y<=groundY+.25)){
+      if(s.beam&&!s.dismount&&(s.x<s.beam.x0||s.x>s.beam.x1)){if(s.y>.2)return;}
+      gyLand(s,groundY);}
+    if(s.y<-.5)gyLand(s,0);}}
+function gyLand(s,groundY){const S=GY,e=Math.abs(wrapA(s.ph)),fl=Math.floor((Math.abs(s.ph-s.ph0)+.7)/(2*Math.PI)),onBeam=s.beam&&!s.dismount&&s.x>=s.beam.x0&&s.x<=s.beam.x1&&groundY>0;
+  const nm=fl===0?'Jump':fl===1?(s.tuck?'Salto tuck':'Salto'):fl===2?'Double salto':'Triple salto!';let res,ded=0;
+  if(s.beam&&!s.dismount&&!onBeam){res='Fell off the beam! 😣';ded=1;}else if(e<.3&&!s.tuck){res='Stuck it! ✨';}else if(e<.7){res=s.tuck?'Landed in a squat':'Small step';ded=s.tuck?.2:.3;}else{res='Fall! 😣';ded=1;}
+  S.ded+=ded;const val=S.ev==='vault'?(2+fl*1.1):(s.fromBar||s.dismount||S.ev==='hb'||S.ev==='ub')?(.4+.5*fl):(.3+.6*fl);if(ded<1)S.D+=val;
+  gyFloat(`${nm} · ${res}${ded?` -${ded.toFixed(1)}`:` +${val.toFixed(1)}`}`,ded>=1?'#e04e3a':ded?'#ff9f43':'#22a35a');
+  if(S.ev==='vault'){S.ded+=(1-(s.q||0))*.6;return gyEnd();}
+  if(S.ev==='hb'||S.ev==='ub'){return gyEnd();}
+  if(S.ev==='floor'){S.pass++;if(S.pass>=3)return gyEnd();S.s={m:'stand',x:s.x,w:1.2};gyFloat(`Pass ${S.pass+1} of 3: get ready!`);return;}
+  if(S.ev==='beam'){if(s.dismount)return gyEnd();if(!onBeam||ded>=1){S.s={m:'walk',x:Math.max(-2.6,Math.min(2.2,s.x)),y:1.25,bx0:-2.8,bx1:2.8};gyFloat('Back on the beam');return;}S.s={m:'walk',x:s.x,y:1.25,bx0:-2.8,bx1:2.8};}}
+function gyEnd(){const S=GY;if(S.done)return;setTimeout(()=>gyResult(S),1100);S.done=true;S.s.m=S.s.m==='air'?'stand':S.s.m;}
+function gyResult(S){if(GY!==S)return;const D=Math.min(7,S.D),E=Math.max(0,10-S.ded),tot=Math.round((D+E)*1000)/1000;S.score=tot;const G=gymD();if(!G.best[S.ev]||tot>G.best[S.ev])G.best[S.ev]=tot;
+  S.tot.push([S.ev,tot]);const R=$('#gymRes');R.hidden=false;let h=`<div style="font:700 20px inherit">${GYMEV[S.ev].ic} ${GYMEV[S.ev].n}</div><div style="font:800 40px/1.2 inherit;color:#8a5cff">${tot.toFixed(3)}</div><div style="font-size:14px;margin-bottom:10px">Difficulty ${D.toFixed(1)} + Execution ${E.toFixed(3)}</div>`;
+  if(S.comp&&S.idx<S.list.length-1)h+=`<button type="button" class="btn primary wide" data-gy="next">Next event ➡️</button>`;
+  else if(S.comp){const mine=S.tot.reduce((a,b)=>a+b[1],0);const rivals=['Ruby','Mia','Zoe','Ivy','Sienna'].map(n=>[n,S.tot.reduce(a=>a+11+Math.random()*3.2,0)]);const all=rivals.concat([['You',mine]]).sort((a,b)=>b[1]-a[1]);const place=all.findIndex(r=>r[0]==='You')+1;
+    const medal=place<=3?['🥇','🥈','🥉'][place-1]:'';const coins=[0,200,120,80][place]||30;G.last=world.day;if(medal)G.medals.push(medal);world.coins+=coins;updHUD();save();
+    h+=`<div style="text-align:left;font-size:14px;margin:6px 0 10px">${all.map((r,i)=>`${i+1}. ${r[0]==='You'?'<b>You</b>':esc(r[0])} · ${r[1].toFixed(3)}`).join('<br>')}</div><div style="font:700 18px inherit;margin-bottom:10px">${medal?`${medal} You came ${['1st','2nd','3rd'][place-1]}!`:`You came ${place}th`} · +${coins} coins</div><button type="button" class="btn primary wide" data-gy="done">Done</button>`;}
+  else h+=`<div style="display:flex;gap:8px"><button type="button" class="btn primary" style="flex:1" data-gy="again">Try again</button><button type="button" class="btn" style="flex:1" data-gy="done">Done</button></div>`;
+  R.innerHTML=h;save();}
+/* ---- drawing ---- */
+function gyDraw(){const S=GY,c=$('#gymC');if(!c||!S)return;const W=c.clientWidth,H=c.clientHeight;if(c.width!==W*devicePixelRatio){c.width=W*devicePixelRatio;c.height=H*devicePixelRatio;}const g=c.getContext('2d');g.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+  const sc=Math.min(W/9,H/6),s=S.s,cx=(s.m==='run'||s.m==='walk'||s.m==='air'||s.m==='stand')&&S.ev!=='hb'&&S.ev!=='ub'?(s.x||0):0,gy=H*.82;const X=x=>W/2+(x-cx*.6)*sc,Y=y=>gy-y*sc;
+  g.clearRect(0,0,W,H);const sky=g.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#eef3ff');sky.addColorStop(1,'#cfdcff');g.fillStyle=sky;g.fillRect(0,0,W,H);
+  g.fillStyle='#f4e3c3';g.fillRect(0,gy,W,H-gy);g.fillStyle='#2f6bff';if(S.ev==='floor')g.fillRect(X(-8),gy-4,16*sc,8);else g.fillRect(X(-2.2),gy-6,4.4*sc,8);
+  g.lineCap='round';
+  if(S.ev==='hb'||S.ev==='ub'){g.strokeStyle='#9aa3b5';g.lineWidth=6;for(const b of S.bars){g.beginPath();g.moveTo(X(b[0]-.9),Y(0));g.lineTo(X(b[0]-.9),Y(b[1]));g.moveTo(X(b[0]+.9),Y(0));g.lineTo(X(b[0]+.9),Y(b[1]));g.stroke();}g.strokeStyle='#5b6270';g.lineWidth=5;for(const b of S.bars){g.beginPath();g.moveTo(X(b[0]-.9),Y(b[1]));g.lineTo(X(b[0]+.9),Y(b[1]));g.stroke();g.fillStyle='#2b2f3a';g.beginPath();g.arc(X(b[0]),Y(b[1]),5,0,7);g.fill();}}
+  if(S.ev==='beam'){g.fillStyle='#e8c896';g.fillRect(X(-2.8),Y(1.25),5.6*sc,.12*sc);g.fillStyle='#9aa3b5';g.fillRect(X(-2.4),Y(1.25),5,1.25*sc);g.fillRect(X(2.35),Y(1.25),5,1.25*sc);}
+  if(S.ev==='vault'){g.fillStyle='#ff9f43';g.beginPath();g.moveTo(X(-1.6),Y(0));g.lineTo(X(-.4),Y(.25));g.lineTo(X(-.4),Y(0));g.fill();g.fillStyle='#8a5cff';g.fillRect(X(.6),Y(1.25),1*sc,1.25*sc);}
+  if(S.ev==='floor'&&s.m==='run'){g.fillStyle='#ffd23f';g.fillRect(X(-2)-3,gy-6,6,10);}
+  /* gymnast */
+  let px,py,ang,tuck=false;if(s.m==='hang'){px=s.bar[0]+RR*Math.sin(s.th);py=s.bar[1]-RR*Math.cos(s.th);ang=s.th;}else if(s.m==='air'){px=s.x;py=s.y;ang=s.ph;tuck=s.tuck;}else{px=s.x||0;py=(s.m==='walk'?1.25:0)+RR;ang=0;}
+  gyBody(g,X(px),Y(py),ang,sc,tuck,s.m==='hang',s.m==='run'?S.t:0);
+  for(const f of S.float){f.life-=1/60;}S.float=S.float.filter(f=>f.life>0);S.float.forEach((f,i)=>{g.globalAlpha=Math.min(1,f.life);g.fillStyle=f.c;g.font='700 20px system-ui,sans-serif';g.textAlign='center';g.fillText(f.t,W/2,H*.2+i*26);g.globalAlpha=1;});
+  const D=Math.min(7,S.D),E=Math.max(0,10-S.ded);g.fillStyle='#1f2340';g.font='600 14px system-ui,sans-serif';g.textAlign='left';g.fillText(`D ${D.toFixed(1)} · E ${E.toFixed(2)}${S.ev==='floor'?` · Pass ${Math.min(3,S.pass+1)}/3`:''}`,12,H-70);}
+function gyBody(g,x,y,ang,sc,tuck,hang,run){const skin=char.skin||'#f6cfae',hair=char.hairC||'#3b2618',leo='#ff5d8f';g.save();g.translate(x,y);g.rotate(-ang);const u=sc*RR;
+  /* body points down the +y axis from hands (top) to feet (bottom), drawn about the middle */
+  g.lineWidth=Math.max(6,sc*.16);g.strokeStyle=leo;g.beginPath();g.moveTo(0,-u*.45);g.lineTo(0,u*.1);g.stroke();
+  g.strokeStyle=skin;g.lineWidth=Math.max(5,sc*.12);g.beginPath();if(tuck){g.moveTo(0,u*.1);g.lineTo(u*.35,-u*.15);g.lineTo(u*.15,u*.15);}else{const k=run?Math.sin(run*14)*.35:0;g.moveTo(0,u*.1);g.lineTo(u*k,u*1);g.moveTo(0,u*.1);g.lineTo(-u*k,u*1);}g.stroke();
+  g.beginPath();if(hang){g.moveTo(0,-u*.42);g.lineTo(0,-u*1);}else if(tuck){g.moveTo(0,-u*.4);g.lineTo(u*.3,-u*.05);}else{g.moveTo(0,-u*.4);g.lineTo(-u*.25,-u*.8);g.moveTo(0,-u*.4);g.lineTo(u*.25,-u*.8);}g.stroke();
+  g.fillStyle=skin;g.beginPath();g.arc(0,-u*.62,u*.17,0,7);g.fill();g.fillStyle=hair;g.beginPath();g.arc(0,-u*.68,u*.17,Math.PI,0);g.fill();g.restore();}
+WHERE.gym='At gymnastics 🤸';
 /* ================= thumbnails ================= */
 let TR=null,tsc=null,tcam=null;const THUMB={};
 function thumb(id){if(THUMB[id])return THUMB[id];
