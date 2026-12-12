@@ -1040,8 +1040,8 @@ function buildWorld(){
     road(ringCtrl,8,2,160,true);
     road([[-80,452],[-80,470],[-79,495],[-80,LAKE.z-RZ2+1]],9,2,30);
     road([[LAKE.x+RX2-1,LAKE.z],[-12,548],[4,532],[9.5,516]],8,2,40);LKPARK.push([2,493,17,519]);
-    road([[LAKE.x-RX2+1,LAKE.z],[-150,556],[-170,552],[-182,548]],8,2,30);
-    road([[LAKE.x,LAKE.z+RZ2-1],[-72,602],[-63,610]],8,2,16);buildAirRoads(road);buildNorth(road);buildSouth(road);buildCamp(road);
+    road([[LAKE.x-RX2+1,LAKE.z],[-150,556],[-166,553],[-174,550]],8,2,30);
+    road([[LAKE.x,LAKE.z+RZ2-1],[-72,602],[-66,611]],8,2,16);buildAirRoads(road);buildNorth(road);buildSouth(road);buildCamp(road);
     sign('Lakeside','#1a7a3e',4,-89,3.2,466,0);cy(scene,.1,3,-89,0,466.2,WOOD());
     bx(scene,3,.15,16,LAKE.x,0,LAKE.z-LAKE.rz+6,WOOD());
     for(let i=0;i<16;i++){const a=i/16*TAU+.2;const cx=LAKE.x+Math.cos(a)*(LAKE.rx+26),cz=LAKE.z+Math.sin(a)*(LAKE.rz+24);if(cz<LAKEAREA.z0+6||cz>LAKEAREA.z1-12||cx<LAKEAREA.x0+6||cx>LAKEAREA.x1-12)continue;if(nearHwy(cx+4.5,cz+4,10)||nearHwy(cx,cz,6)||nearHwy(cx+9,cz+8,6))continue;
@@ -2080,12 +2080,12 @@ function pickCustomer(shopId){const ins=WALK.filter(w=>w.inside===shopId);return
 /* ================= airports, flights, pilot and flight attendant ================= */
 const AP={
   lake:{n:'Lakeside Airport',short:'Lakeside',rect:[74,466,234,640],term:[100,515,140,545,'w'],apron:[140,478,187,632],run:[190,472,212,638],park:[163,530,-Math.PI/2],tk:{x:201,z:626,yaw:Math.PI},ld:{x:201,z:484,yaw:0},cp:[78,522,96,544,'x']},
-  south:{n:'South City Airport',short:'South City',rect:[-470,-340,-317,-128],term:[-380,-265,-340,-235,'e'],apron:[-428,-326,-381,-146],run:[-456,-334,-434,-136],park:[-404,-250,Math.PI/2],tk:{x:-445,z:-322,yaw:0},ld:{x:-445,z:-148,yaw:Math.PI},cp:[-340,-292,-322,-266,'z']},
+  south:{n:'South City Airport',short:'South City',rect:[-500,-340,-347,-128],term:[-410,-265,-370,-235,'e'],apron:[-458,-326,-411,-146],run:[-486,-334,-464,-136],park:[-434,-250,Math.PI/2],tk:{x:-475,z:-322,yaw:0},ld:{x:-475,z:-148,yaw:Math.PI},cp:[-370,-292,-352,-266,'z']},
   snow:{n:'Snowy Mountains Airport',short:'Snowy Mountains',rect:[-1392,-128,-1232,68],term:[-1300,-45,-1260,-15,'e'],apron:[-1346,-116,-1303,56],run:[-1372,-122,-1350,62],park:[-1324,-30,Math.PI/2],tk:{x:-1361,z:50,yaw:Math.PI},ld:{x:-1361,z:-110,yaw:0},cp:[-1256,-50,-1238,-10,'z']}};
 /* bridge over the highway from the street at z=-240 to South City Airport */
-const BR={z0:-244,z1:-236,e0:-281,e1:-294,w1:-318,w0:-331,h:6.5};
+const BR={z0:-244,z1:-236,e0:-281,e1:-296,w1:-318,w0:-348,h:5.2};/* gentle ramps, and room to turn at the bottom */
 function bridgeH(x,z){if(z<BR.z0-.2||z>BR.z1+.2||x>BR.e0||x<BR.w0)return 0;if(x>=BR.e1)return (BR.e0-x)/(BR.e0-BR.e1)*BR.h;if(x>=BR.w1)return BR.h;return (x-BR.w0)/(BR.w1-BR.w0)*BR.h;}
-const onBridgeRect=(x,z)=>(z>=BR.z0-1&&z<=BR.z1+1&&x<=-279&&x>=BR.w0-1)||(x>=-346&&x<=-316&&z>=-256&&z<=-200);
+const onBridgeRect=(x,z)=>(z>=BR.z0-1&&z<=BR.z1+1&&x<=-279&&x>=BR.w0-1)||(x>=-372&&x<=-346&&z>=-256&&z<=-200);
 function buildBridge(){const g=new THREE.Group(),am=texMat(TEX.asphalt,1,6),cm=M('#c9c5bd'),wm=M('#ffffff');const W=BR.z1-BR.z0,cz=(BR.z0+BR.z1)/2;
   const slab=(x0,y0,x1,y1)=>{const L=Math.hypot(x1-x0,y1-y0),a=Math.atan2(y1-y0,x0-x1);const m=new THREE.Mesh(new THREE.BoxGeometry(L,.5,W+.8),am);m.position.set((x0+x1)/2,(y0+y1)/2-.22,cz);m.rotation.z=-a;m.castShadow=m.receiveShadow=true;g.add(m);
     [BR.z0-.3,BR.z1+.3].forEach(z=>{const r=new THREE.Mesh(new THREE.BoxGeometry(L,.9,.25),cm);r.position.set((x0+x1)/2,(y0+y1)/2+.4,z);r.rotation.z=-a;g.add(r);});
@@ -2093,7 +2093,7 @@ function buildBridge(){const g=new THREE.Group(),am=texMat(TEX.asphalt,1,6),cm=M
   slab(BR.e0,0,BR.e1,BR.h);slab(BR.e1,BR.h,BR.w1,BR.h);slab(BR.w1,BR.h,BR.w0,0);
   [BR.e1-1.5,BR.w1+1.5].forEach(x=>[BR.z0+.8,BR.z1-.8].forEach(z=>{bx(g,1,BR.h-.5,1,x,0,z,cm);addSol(x-.5,z-.5,x+.5,z+.5,BR.h-.6);}));
   scene.add(g);ROADS.push({w:W,pts:[{x:-280,z:cz},{x:BR.w0,z:cz}]});
-  flat(28,52,-331,-228,texMat(TEX.asphalt,3.5,6.5),.024);flat(12,14,-338,-202,texMat(TEX.dirt,2,2,{color:'#a88a68'}),.026);
+  flat(22,30,-358,-243,texMat(TEX.asphalt,3,4),.024);flat(10,14,-356,-226,texMat(TEX.dirt,2,2,{color:'#a88a68'}),.026);
   sign('Airport','#1f5fa8',3,-283,3,BR.z0-1.2,Math.PI/2);cy(scene,.08,2.8,-283,0,BR.z0-1.2,METAL());}
 const otherAPs=k=>Object.keys(AP).filter(x=>x!==k);const tixPrice=(a,b)=>a==='island'||b==='island'?120:a==='snow'||b==='snow'?90:60;
 const curAirport=()=>{if(!intFrom)return 'lake';let b='lake',bd=1e9;for(const k in AP){const A=AP[k],d=Math.hypot((A.term[0]+A.term[2])/2-intFrom.x,(A.term[1]+A.term[3])/2-intFrom.z);if(d<bd){bd=d;b=k;}}return b;};
@@ -2112,7 +2112,7 @@ function planeModel(col){const g=new THREE.Group(),w=M('#f4f6f9'),c=M(col||'#1f5
 function buildAirRoads(road){/* Lakeside: from the store road to the terminal */
   road([[4,532],[40,537],[70,533],[88,533]],8,2,24);
   /* South City: off the highway */
-  road([[-330.5,-240],[-331,-250],[-331,-266.5]],8,2,10);}
+  road([[-347.5,-240],[-356,-241],[-360,-246],[-361,-254],[-361,-266.5]],8,2,10);}
 function buildAirports(){buildBridge();for(const k in AP){const A=AP[k];const [a0,b0,a1,b1]=A.apron,[r0,s0,r1,s1]=A.run;
   flat(a1-a0,b1-b0,(a0+a1)/2,(b0+b1)/2,texMat(TEX.concrete,(a1-a0)/6,(b1-b0)/6,{color:'#aab0b8'}),.02);
   flat(r1-r0,s1-s0,(r0+r1)/2,(s0+s1)/2,texMat(TEX.asphalt,(r1-r0)/8,(s1-s0)/8),.025);
@@ -2221,7 +2221,7 @@ const RUNS={
   jumps:{n:'Jump park',lbl:'jumps',x0:-866,x1:-826,top:612,end:378,max:23,col:'#ff5d8f',count:10,jumps:[585,545,505,465,425]}};
 const LIFTS=[{x:-893,z0:74,z1:342,y0:0,y1:90,n:'Lift 1'},{x:-893,z0:358,z1:636,y0:90,y1:190,n:'Lift 2'}];const LIFT=LIFTS[0];
 const DIRT=[[-1247,-9],[-1240,6],[-1216,13],[-1190,-4],[-1163,-14],[-1138,-4],[-1115,-18],[-1092,-28]];
-let dirtPts=[],LKROAD=[];const LKR=[[-125,574],[-165,604],[-220,616],[-330,640],[-480,700],[-640,760],[-800,812],[-940,820],[-1060,790],[-1090,700],[-1080,560],[-1075,420],[-1072,260],[-1070,120],[-1072,40],[-1080,-12]];const ROCKY=[[-331,-236],[-327,-210],[-330,-160],[-350,-118],[-420,-106],[-520,-118],[-640,-132],[-760,-140],[-880,-142],[-1000,-140],[-1100,-138],[-1180,-122],[-1230,-86],[-1247,-52]];
+let dirtPts=[],LKROAD=[];const LKR=[[-125,574],[-165,604],[-220,616],[-330,640],[-480,700],[-640,760],[-800,812],[-940,820],[-1060,790],[-1090,700],[-1080,560],[-1075,420],[-1072,260],[-1070,120],[-1072,40],[-1080,-12]];const ROCKY=[[-356,-236],[-354,-212],[-342,-160],[-350,-118],[-420,-106],[-520,-118],[-640,-132],[-760,-140],[-880,-142],[-1000,-140],[-1100,-138],[-1180,-122],[-1230,-86],[-1247,-52]];
 const CTYPE={small:{n:'Snug hut',p:80,w:6,d:6,h:3.6,col:'#b07a4a'},cabin:{n:'Log cabin',p:140,w:8,d:8,h:4.2,col:'#a0683f'},chalet:{n:'Luxury chalet',p:350,w:12,d:10,h:6.8,col:'#6b4a2e'}};
 const CABINS=[];[-1078,-1069,-1060,-1051].forEach(x=>CABINS.push({t:'small',x0:x,z1:-76}));[-1034,-1023,-1012].forEach(x=>CABINS.push({t:'cabin',x0:x,z1:-76}));[-996,-980,-964].forEach(x=>CABINS.push({t:'chalet',x0:x,z1:-76}));
 CABINS.forEach(c=>{const T=CTYPE[c.t];c.x1=c.x0+T.w;c.z0=c.z1-T.d;});
@@ -3084,7 +3084,7 @@ function hillH(x,z){if(z<766||x<-10||x>160)return 0;if(x>=48&&x<=92&&z>=770&&z<=
 Object.assign(STANDS,{camp:{t:'Campfire cooking',sub:'Cook something yummy on the fire!',items:[['Toasted marshmallows',3,5,'🍡'],['Sausages in bread',6,16,'🌭'],['Foil baked potato',4,12,'🥔'],['Damper on a stick',3,10,'🥖'],['Billy tea or hot chocolate',3,4,'☕']]}});
 const TRAIL=[[-50,694],[-30,700],[-12,722],[-2,758],[12,795],[30,806],[52,806],[70,806],[88,806],[110,808],[128,800],[146,780],[150,752],[132,728],[100,722],[72,722],[44,720],[20,708],[-6,700],[-32,690]];
 function buildCamp(road){EXTRA_OK.push([-75,640,175,828]);
-  road([[-63,610],[-60,630],[-52,650],[-46,662]],8,2,10);
+  road([[-66,611],[-65,630],[-55,650],[-46,662]],8,2,10);
   const g=new THREE.Group(),wd=WOOD(),rock=M('#8f8a82');
   flat(22,14,-46,670,texMat(TEX.asphalt,3,2),.03);
   /* ranger hut + bikes */
@@ -3104,7 +3104,7 @@ function buildCamp(road){EXTRA_OK.push([-75,640,175,828]);
   addSol(fx-.9,fz-.9,fx+.9,fz+.9,1);
   SPOTS.push({kind:'fn',x:fx,z:fz-2,y:0,acts:()=>[['Cook on the campfire 🔥',()=>openPanel('snack','camp')]]});
   /* river (big lake -> small lake) */
-  const rv=new THREE.CatmullRomCurve3([[-52,573],[-46,590],[-40,610],[-28,635],[-5,665],[20,700],[38,725],[54,746]].map(([x,z])=>new THREE.Vector3(x,0,z))).getSpacedPoints(120);
+  const rv=new THREE.CatmullRomCurve3([[-52,573],[-40,586],[-24,602],[-15,628],[-3,662],[20,700],[38,725],[54,746]].map(([x,z])=>new THREE.Vector3(x,0,z))).getSpacedPoints(120);
   const water=MS('#3d9be0',80,{specular:'#cfefff'});groundRibbon(rv,8,()=>.04,M('#d9c79a'));groundRibbon(rv,6,()=>.05,water);
   [[24,707],[40,722]].forEach(([x,z],i)=>{const b=new THREE.Group();bx(b,2.6,.2,9,0,.3,0,wd);[-1,1].forEach(s=>bx(b,.12,.9,9,s*1.3,.3,0,wd));b.position.set(x,0,z);b.rotation.y=i?-.3:-.6;g.add(b);});
   /* small lake */
@@ -4280,8 +4280,8 @@ function thin(pts,step){const o=[];let last=null;pts.forEach(p=>{if(!last||Math.
 function findRoad(f){return ROADS.find(f);}
 function buildRoutes(){const main=MAINP;const iAir=main.findIndex(p=>p[0]===-273&&p[1]===-248),iNorth=main.findIndex(p=>p[0]===120&&p[1]===300);
   /* snow leg: over the bridge, out the mountain road, round the lodge turnaround and back */
-  const rA=findRoad(R=>R.dirt&&Math.hypot(R.pts[0].x+331,R.pts[0].z+236)<4),rB=findRoad(R=>R.dirt&&Math.hypot(R.pts[0].x+1247,R.pts[0].z+9)<4);
-  let snow=null;if(rA&&rB){const out=[[-275,-241],[-281,-240],[-331,-240]].concat(thin(rA.pts,8),thin(rB.pts,8),[[-1078,-36],[-1068,-28],[-1074,-17],[-1088,-20]]);const back=out.slice(0,-4).reverse();
+  const rA=findRoad(R=>R.dirt&&Math.hypot(R.pts[0].x+356,R.pts[0].z+236)<4),rB=findRoad(R=>R.dirt&&Math.hypot(R.pts[0].x+1247,R.pts[0].z+9)<4);
+  let snow=null;if(rA&&rB){const out=[[-275,-241],[-281,-240],[-348,-240],[-356,-238]].concat(thin(rA.pts,8),thin(rB.pts,8),[[-1078,-36],[-1068,-28],[-1074,-17],[-1088,-20]]);const back=out.slice(0,-4).reverse();
     snow=main.slice(0,iAir+1).concat(out,back,main.slice(iAir+1));}
   /* lake leg: up the highway, round the lake ring road and back */
   const hw=findRoad(R=>R.w===15&&Math.hypot(R.pts[0].x,R.pts[0].z-300)<3),ring=findRoad(R=>R.w===8&&Math.hypot(R.pts[0].x+32,R.pts[0].z-560)<3&&R.pts.length>100);
@@ -4715,7 +4715,7 @@ function tidyRoads(){
   roadLink(-272,-405,-281,-403,9,0);      /* Funland road joins the highway curve */
   /* turning circles at the ends of roads */
   roadPad(-1086,-22,15,1);                /* Snowy Peaks Lodge */
-  roadPad(-182,548,9,0);hideRoadLamps();roadPad(-331,-266,9,0);roadPad(100,448,10,0);roadPad(0,-692,10,0);roadPad(-262,-435,9,0);roadPad(-46,662,9,0);}
+  roadPad(-174,550,9,0);hideRoadLamps();roadPad(-361,-266,9,0);roadPad(100,448,10,0);roadPad(0,-692,10,0);roadPad(-262,-435,9,0);roadPad(-46,662,9,0);}
 {const _bw=buildWorld;buildWorld=function(){const r=_bw.apply(this,arguments);try{tidyRoads();mapImg=null;}catch(e){console.error(e);}return r;};}
 
 function hideRoadLamps(){const onR=(x,z)=>ROADS.some(R=>{for(let i=1;i<R.pts.length;i++){const a=R.pts[i-1],b=R.pts[i],dx=b.x-a.x,dz=b.z-a.z,l2=dx*dx+dz*dz||1;let t=((x-a.x)*dx+(z-a.z)*dz)/l2;t=Math.max(0,Math.min(1,t));if(Math.hypot(a.x+dx*t-x,a.z+dz*t-z)<R.w/2)return true;}return false;});
@@ -4967,7 +4967,7 @@ const MP={lots:new Map(),/* lotId -> {uid,pid,n,sign,uids:[]} */land:{},/* uid -
   pend:null,told:new Set(),/* my car ask */gifts:new Map(),seenAsk:new Set(),seenGift:new Set(store.get('lul6.giftsGot')||[])};
 const mpUid=()=>window.FBX&&FBX.uid;
 /* which version of the game this is, so friends can check they match */
-const LUL_VER='12 Dec 8:30pm';
+const LUL_VER='12 Dec 9pm';
 {const cn=document.getElementById('cloudNote');if(cn){const v=document.createElement('p');v.id='verNote';v.style.cssText='font-size:11px;opacity:.55;margin:4px 0 0;text-align:center';v.textContent=`Version ${LUL_VER} · ${window.LUL_WEB?'website':'Claude'}`;cn.after(v);}}
 NET.ext=NET.ext||{};
 
@@ -5340,7 +5340,7 @@ ANIMS.push((dt,t)=>{if(!world||!world.babies)return;dt=Math.min(dt,.05);const no
         if(u>=1)P.y=Math.max(.24,3.05-4*(P.st-.9));R.g.rotation.y=Math.atan2(hx-R.x,hz-R.z);animChar(R.m,'idle',t,1);if(P.st>2.2){P.tx=null;if(Math.random()<.5)kSay(R,anyOf(['Swish! 🏀','Nothing but net!','Got it! 😎']),1300);}}}
     R.y=0;R.g.position.set(R.x,0,R.z);P.bm.position.set(P.x,P.y,P.z);}});
 WHERE.kprac='Practising sport ⚽';WHERE.sport='At their game 🏆';
-/* ================= Gymnastics: South City Gymnastics =================
+/* ================= Gymnastics: North City Gymnastics =================
    One-button apparatus games in the style of Gym High Bar: hold to swing, flip and tuck; let go to release and open up.
    High bar, uneven bars, vault, beam and floor. Sunday is Gymnastics Comp day: a random routine, judged, with medals. */
 const GYMB={x0:110,z0:398,x1:138,z1:424};PLACES.push(['Gymnastics','🤸',107,411]);
@@ -5355,9 +5355,9 @@ function gymD(){world.gym=world.gym||{me:0,kids:[],medals:[],best:{},last:-1};re
 const gymCompOn=()=>wday()===6&&world.time*24>=10&&world.time*24<14&&gymD().last!==world.day;
 /* buildings added after the city mesh is made need their own mesh */
 function lateBuild(fn){for(const k in CB){const B=CB[k];B.p=[];B.n=[];B.u=[];B.c=[];B.i=[];}try{fn();}catch(e){console.error(e);}finishCity();}
-{const bw=buildWorld;buildWorld=function(){const r=bw.apply(this,arguments);lateBuild(()=>building({x0:GYMB.x0,z0:GYMB.z0,x1:GYMB.x1,z1:GYMB.z1,h:8,kind:'plain',col:'#e8f0ff',face:'w',name:'South City Gymnastics',sign:'#8a5cff',awn:'#ff5d8f',spot:{kind:'shop',id:'gymcentre',label:'Go into South City Gymnastics 🤸'}}));return r;};}
-mkInt('gymcentre',{n:'South City Gymnastics',w:30,d:20,h:6,floor:'fwood',wall:'#eef3ff',skirt:'#8a5cff',ent:[15,1.7],build(I){
-  I.sign('South City Gymnastics','#8a5cff',6,15,4.6,19.95,Math.PI);const blue=M('#4d7cff'),st=M('#c9ced6'),wd=M('#e8c896'),mat=M('#2f6bff');
+{const bw=buildWorld;buildWorld=function(){const r=bw.apply(this,arguments);lateBuild(()=>building({x0:GYMB.x0,z0:GYMB.z0,x1:GYMB.x1,z1:GYMB.z1,h:8,kind:'plain',col:'#e8f0ff',face:'w',name:'North City Gymnastics',sign:'#8a5cff',awn:'#ff5d8f',spot:{kind:'shop',id:'gymcentre',label:'Go into North City Gymnastics 🤸'}}));return r;};}
+mkInt('gymcentre',{n:'North City Gymnastics',w:30,d:20,h:6,floor:'fwood',wall:'#eef3ff',skirt:'#8a5cff',ent:[15,1.7],build(I){
+  I.sign('North City Gymnastics','#8a5cff',6,15,4.6,19.95,Math.PI);const blue=M('#4d7cff'),st=M('#c9ced6'),wd=M('#e8c896'),mat=M('#2f6bff');
   bx(I.st,9,.08,9,8,0,12.5,mat);I.spot(8,12.5,()=>gymSpotActs('floor'));
   bx(I.st,.15,2.7,.15,18,0,5,st);bx(I.st,.15,2.7,.15,22,0,5,st);bx(I.st,4.2,.08,.08,20,2.65,5,st);bx(I.st,3,.1,2,20,0,5,blue);I.spot(20,6.5,()=>gymSpotActs('hb'));
   bx(I.st,.15,1.7,.15,24,0,10,st);bx(I.st,.15,2.5,.15,24,0,13,st);bx(I.st,.15,1.7,.15,27,0,10,st);bx(I.st,.15,2.5,.15,27,0,13,st);bx(I.st,3.2,.08,.08,25.5,1.65,10,st);bx(I.st,3.2,.08,.08,25.5,2.45,13,st);bx(I.st,4,.1,5,25.5,0,11.5,blue);I.spot(25.5,15,()=>gymSpotActs('ub'));
@@ -5373,7 +5373,7 @@ function gymDeskActs(){const D=gymD(),A=[];
   return A;}
 /* Sunday: say it's comp day, and kids' results */
 let gyT=0;ANIMS.push(dt=>{if(!world||mode==='menu')return;gyT-=dt;if(gyT>0)return;gyT=1;const F=world.flags||(world.flags={}),h=world.time*24,D=gymD();
-  if(wday()===6&&h>=9&&h<14&&F.gymday!==world.day){F.gymday=world.day;toast('It\'s Sunday, Gymnastics Comp Day! 🤸 Competitions 10am to 2pm at South City Gymnastics',6000);}
+  if(wday()===6&&h>=9&&h<14&&F.gymday!==world.day){F.gymday=world.day;toast('It\'s Sunday, Gymnastics Comp Day! 🤸 Competitions 10am to 2pm at North City Gymnastics',6000);}
   if(wday()===6&&h>=14&&F.gymkids!==world.day&&D.kids.length){F.gymkids=world.day;for(const n of D.kids){const R=[...KR.values()].find(R=>R.k.name===n);if(!R)continue;const pl=1+Math.floor(Math.random()*5),sc=(11+Math.random()*3).toFixed(3);fLog(n,pl<=3?`I came ${['1st 🥇','2nd 🥈','3rd 🥉'][pl-1]} at gymnastics with ${sc}! 🤸`:`I got ${sc} at gymnastics today and came ${pl}th. Next time! 🤸`);}}});
 {const uc=updClock;updClock=function(){uc.apply(this,arguments);try{if(wday()===6){const el=$('#clock');el.textContent=el.textContent.replace(/^Sun/,'Sun 🤸');}}catch(e){}};}
 
@@ -5474,6 +5474,9 @@ function gyBody(g,x,y,ang,sc,tuck,hang,run,shp,pir){const skin=char.skin||'#f6cf
   g.beginPath();if(hang){g.moveTo(0,-u*.42);g.lineTo(0,-u*1);}else if(tuck&&shp==='layout'){g.moveTo(0,-u*.4);g.lineTo(0,-u*1);}else if(tuck&&(shp==='pike'||shp==='straddle')){g.moveTo(0,-u*.4);g.lineTo(u*.7,-u*.3);}else if(tuck){g.moveTo(0,-u*.4);g.lineTo(u*.3,-u*.05);}else{g.moveTo(0,-u*.4);g.lineTo(-u*.25,-u*.8);g.moveTo(0,-u*.4);g.lineTo(u*.25,-u*.8);}g.stroke();
   g.fillStyle=skin;g.beginPath();g.arc(0,-u*.62,u*.17,0,7);g.fill();g.fillStyle=hair;g.beginPath();g.arc(0,-u*.68,u*.17,Math.PI,0);g.fill();g.restore();}
 WHERE.gym='At gymnastics 🤸';
+/* apartment rooms are built far out east of Paradise Island. Hide them unless you're in one, so they don't look like a city in the sea */
+let farG=null;ANIMS.push(()=>{if(!world)return;if(!farG){farG=scene.children.filter(o=>{if(!o.isGroup)return false;const b=new THREE.Box3().setFromObject(o);return !b.isEmpty()&&b.min.x>2200;});}
+  const on=pl.x>2200||!!(curInt&&curInt.x0>2200);for(const g of farG)if(g.visible!==on&&(!curInt||curInt.g!==g||on))g.visible=on;});
 /* ================= Growing up: slower ageing, birthdays, South City College, grown-up jobs; health 0 = you faint ================= */
 /* old saves: keep each kid the same age they were before ageing slowed down */
 ANIMS.push(()=>{if(!world||world.ageV===2)return;world.ageV=2;for(const k of (world.babies||[])){const a=world.day-k.day;if(a<2)continue;const yrs=Math.min(17,3+Math.floor((a-2)*.75));k.day=world.day-Math.max(4,Math.round(yrs*KYD+.5));k.yrs=kYears(k);}save();});
@@ -5483,7 +5486,7 @@ let bdT=0;ANIMS.push(dt=>{if(!world||!world.babies)return;bdT-=dt;if(bdT>0)retur
 {const _km=kidModel;kidModel=function(R){const ad=kYears(R.k)>=18;if(R.m&&R.adultS!==ad)R.stage='';_km.apply(this,arguments);if(R.m){R.adultS=ad;if(ad)R.m.root.scale.setScalar(1);}};}
 
 /* ---------- the college ---------- */
-const COLB={x0:150,z0:-356,x1:182,z1:-330},COL_FEE=800,COL_YRS=3;PLACES.push(['South City College','🎓',166,-328]);
+const COLB={x0:148,z0:-356,x1:174,z1:-330},COL_FEE=800,COL_YRS=3;PLACES.push(['South City College','🎓',161,-328]);
 const KJOBS=[['cashier','Cashier','🛒',40,0],['barista','Barista','☕',50,0],['waiter','Waiter','🍝',55,0],['farm','Farm hand','🚜',45,0],['sales','Car salesperson','🚗',70,0],
   ['teacher','Teacher','🍎',110,1],['nurse','Nurse','🩺',120,1],['police','Police officer','🚓',130,1],['vet','Vet','🐶',150,1],['bank','Bank officer','🏦',160,1],['architect','Architect','📐',170,1],['lawyer','Lawyer','⚖️',200,1],['doctor','Doctor','👩‍⚕️',220,1],['pilot','Pilot','✈️',250,1]];
 const kjOf=k=>KJOBS.find(j=>j[0]===k.kjob);
@@ -5634,6 +5637,44 @@ let slAskT=0;ANIMS.push(dt=>{if(!world||!world.babies||mode==='menu')return;cons
 /* yes / no buttons when you're standing next to them */
 {const _ca=computeActs;computeActs=function(){const A=_ca.apply(this,arguments);try{if(!world||pl.driving)return A;for(const R of KR.values()){if(R.ask!=='sleep'||!R.g.visible)continue;if(Math.hypot(R.x-pl.x,R.z-pl.z)>3)continue;
   return [[`Yes, ${R.friend} can sleep over 🛌`,()=>sleepYes(R)],['No sleepover tonight',()=>{R.ask=null;R.friend=null;kSay(R,'Aww okay 😔');}]];}}catch(e){}return A;};}
+/* ================= Family holidays: take the kids somewhere and let them roam free (within the area) ================= */
+const segDist=(x,z,a,c)=>{const dx=c.x-a.x,dz=c.z-a.z,L=dx*dx+dz*dz;let t=L?((x-a.x)*dx+(z-a.z)*dz)/L:0;t=Math.max(0,Math.min(1,t));return Math.hypot(a.x+t*dx-x,a.z+t*dz-z);};
+function onAnyRoad(x,z,pad){for(const R of ROADS){const P=R.pts;if(P.length===1||(P.length===2&&P[0].x===P[1].x&&P[0].z===P[1].z)){if(Math.hypot(P[0].x-x,P[0].z-z)<R.w/2+(pad||1))return true;continue;}for(let i=0;i<P.length-1;i++)if(segDist(x,z,P[i],P[i+1])<R.w/2+(pad||1))return true;}return false;}
+const HOLS={
+  ski:{n:'Skiing at Snowy Peaks',ic:'⛷️',at:[-893,66],ok:(x,z)=>x>-975&&x<-815&&z>40&&z<325&&!onAnyRoad(x,z),ski:1,
+    hi:'The kids can ski the green and blue runs on their own, and play at the bottom of the lifts.'},
+  island:{n:'Paradise Island',ic:'🏝️',at:[1478,20],ok:(x,z)=>islE(x,z)<.72&&!(x>1515&&x<1640&&z>-86&&z<86)&&!onAnyRoad(x,z),hi:'The kids can explore the whole island, but not go in the sea past the beach.'},
+  camp:{n:'Lakeside Camp',ic:'⛺',at:[-36,712],ok:(x,z)=>Math.hypot(x+40,z-722)<42&&!waterAt(x,z)&&!onAnyRoad(x,z),hi:'The kids stay close to the campsite.'},
+  fun:{n:'Funland and the Funland Hotel',ic:'🎢',at:[-104,-398],ok:(x,z)=>x>-205&&x<-18&&z>-545&&z<-382&&!waterAt(x,z),hi:'The kids can go between Funland and the hotel, and cross the road.'}};
+let HOL=null;/* {k} */
+const holKids=()=>[...KR.values()].filter(R=>R.m&&R.stage!=='baby'&&!(R.k.lives)&&!['college','work','school','daycare','runaway'].includes(R.st));
+function holGround(x,z){const c=curInt;curInt=null;let y=0;try{y=Math.max(0,groundAt(x,z,(mtH(x,z)||0)+3));}catch(e){}curInt=c;return y;}
+function holPick(H){for(let i=0;i<40;i++){const a=Math.random()*TAU,r=8+Math.random()*(H.ski?70:45);const x=H.at[0]+Math.cos(a)*r,z=H.at[1]+Math.sin(a)*r*(H.ski?1.5:1);if(H.ok(x,z))return [x,z];}return [H.at[0],H.at[1]];}
+function goHoliday(k){const H=HOLS[k],L=holKids();if(!L.length){toast('No kids old enough to come yet!');return;}
+  if(job)try{endJob();}catch(e){}if(pl.driving)try{exitVehicle();}catch(e){}
+  fade(`${H.ic} Packing the bags... off to ${H.n}!`,()=>{if(curInt){curInt.g.visible=false;curInt=null;}pl.x=H.at[0];pl.z=H.at[1];pl.y=holGround(pl.x,pl.z);pl.vy=0;HOL={k};
+    L.forEach((R,i)=>{if(R.ride){scene.remove(R.ride);R.ride=null;}R.roam=null;R.goal=null;R.walk=null;R.bus=null;R.ask=null;R.st='holiday';const a=i*1.3;R.x=pl.x+Math.cos(a)*2;R.z=pl.z+Math.sin(a)*2;R.y=holGround(R.x,R.z);R.tx=null;R.hol={mode:'walk',wait:1+Math.random()*2};});
+    setTimeout(()=>toast(`${H.ic} Welcome to ${H.n}! ${H.hi} Open Family to end the holiday.`,7000),500);
+    setTimeout(()=>L.forEach((R,i)=>setTimeout(()=>fLog(R.k.name,anyOf(['THIS IS THE BEST HOLIDAY EVER!!! 🎉','Can I go explore? Byeee! 🏃','Woohoo, holiday! 🥳','I love you Mum! Best holiday! ❤️'])),i*400)),1200);save();},1600);}
+function endHoliday(){const L=[...KR.values()].filter(R=>R.st==='holiday');fade('🏠 Heading home after a great holiday...',()=>{HOL=null;L.forEach(R=>{R.hol=null;R.st='home';if(R.m)R.m.root.rotation.x=0;if(R.skis)R.skis.visible=false;placeHome(R);});try{spawnHome();}catch(e){}toast('Home sweet home 🏠 What a holiday!',4000);save();},1400);}
+function holSkis(R){if(R.skis)return R.skis;const g=new THREE.Group(),c=M(anyOf(['#ff5d8f','#4d96ff','#ffd23f','#22b573']));const s=R.m.root.scale.x;bx(g,.12*s,.04,1.7*s,-.12*s,0,0,c);bx(g,.12*s,.04,1.7*s,.12*s,0,0,c);R.g.add(g);R.skis=g;g.visible=false;return g;}
+Object.assign(WHERE,{holiday:'On holiday 🏖️'});
+ANIMS.push(()=>{for(const R of KR.values())if(R.st!=='holiday'&&R.skis&&R.skis.visible){R.skis.visible=false;if(R.m)R.m.root.rotation.x=0;}});
+ANIMS.push((dt,t)=>{if(!world||!HOL)return;const H=HOLS[HOL.k];const h=world.time*24,night=h>=21||h<7;let n=0;
+  for(const R of KR.values()){if(R.st!=='holiday'||!R.m||!R.hol)continue;n++;const S=R.hol;R.g.visible=!curInt&&!night;if(!R.g.visible)continue;
+    if(H.ski){const sk=holSkis(R);
+      if(S.mode==='ski'){R.z-=S.v*dt;S.ph+=dt*1.6;R.x=S.cx+Math.sin(S.ph)*S.amp;R.y=mtH(R.x,R.z);R.g.rotation.y=Math.PI+Math.cos(S.ph)*.5;R.g.position.set(R.x,R.y,R.z);R.m.root.rotation.x=.25;sk.visible=true;animChar(R.m,'idle',t,1);
+        if(R.z<=S.end){S.mode='walk';S.wait=2+Math.random()*3;R.m.root.rotation.x=0;sk.visible=false;if(Math.random()<.4)fLog(R.k.name,anyOf(['Did you see me ski?! ⛷️','That run was SO fast! 💨','Again! Again! 🎿']));}continue;}
+      if(S.mode==='walk'&&R.tx==null&&S.wait-dt<=0&&Math.random()<.45){S.wait=0;const run=anyOf([RUNS.green,RUNS.blue]);S.mode='ski';S.cx=(run.x0+run.x1)/2;S.amp=(run.x1-run.x0)/2-5;S.ph=Math.random()*TAU;S.v=6+Math.random()*4;S.end=run.end+4;R.z=Math.min(run.top-10,300);R.x=S.cx;continue;}}
+    if(R.tx==null){if((S.wait-=dt)>0){R.g.position.set(R.x,R.y,R.z);animChar(R.m,'idle',t,1);continue;}const [x,z]=holPick(H);R.tx=x;R.tz=z;}
+    const dx=R.tx-R.x,dz=R.tz-R.z,d=Math.hypot(dx,dz);if(d<.4){R.tx=null;S.wait=2+Math.random()*6;continue;}
+    const sp=R.stage==='teen'?2.2:1.9,nx=R.x+dx/d*Math.min(d,sp*dt),nz=R.z+dz/d*Math.min(d,sp*dt);if(!H.ok(nx,nz)&&H.ok(R.x,R.z)){R.tx=null;S.wait=.5;continue;}
+    R.x=nx;R.z=nz;R.y=holGround(R.x,R.z);R.g.rotation.y=Math.atan2(dx,dz);R.g.position.set(R.x,R.y,R.z);animChar(R.m,'walk',t*1.5,1);}
+  if(!n)HOL=null;});
+function holMenu(){const B=Object.entries(HOLS).map(([k,H])=>({t:`${H.ic} ${H.n}`,f:()=>goHoliday(k)}));const d=mpAsk('✈️ <b>Where should the family go?</b><br><small>All the kids come with you, then explore on their own.</small>',B.concat([{t:'Cancel'}]));d.style.top='12%';const r=d.lastElementChild;if(r){r.style.flexDirection='column';r.style.alignItems='stretch';}}
+{const rp=renderPanel;renderPanel=function(){const r=rp.apply(this,arguments);if(panel==='family'&&world&&kids().some(k=>kStage(k)!=='baby')){const B=$('#panB');if(B){const d=document.createElement('div');d.style.cssText='margin:0 0 12px';
+  const on=[...KR.values()].some(R=>R.st==='holiday');d.innerHTML=on?`<button type="button" class="btn wide" data-holend="1">🏠 End the holiday and go home</button>`:`<button type="button" class="btn primary wide" data-hol="1">✈️ Go on a family holiday</button>`;
+  d.addEventListener('click',e=>{if(e.target.closest('[data-hol]')){closePanel();holMenu();}if(e.target.closest('[data-holend]')){closePanel();endHoliday();}});B.insertBefore(d,B.firstChild);}}return r;};}
 /* ================= Pick a kid: when several buttons are the same thing for different kids ("Sign up Lily...", "Sign up Max..."),
    show one button that opens a list of your kids, so you choose exactly who ================= */
 {const _ca=computeActs;computeActs=function(){const A=_ca.apply(this,arguments);try{if(!world||!world.babies||world.babies.length<2||!A||A.length<2)return A;
