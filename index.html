@@ -4411,7 +4411,7 @@ RULES:
 - Kids have their own money that the parent gives them. They buy their own clothes with it, and it runs out. If they need more money for something, use ask_money with a sensible amount (5 to 120 coins). Never take the parent's money yourself.
 - Keep each reply under 30 words, warm, fun, kid-friendly, with an emoji or two. No real-world personal info, nothing scary or unsafe.
 ACTIONS you can use (use the kid's exact name):
-come_to_parent | go_home | go_to_bed | eat_dinner | go_to_school | go_shopping (buy clothes with their own money) | go_out (place: "the park", "the beach", "Funland", "the pool", "a friend's house") | ask_money (amount, reason) | none
+come_to_parent | go_home | go_to_bed | eat_dinner | go_to_school | go_shopping (buy clothes with their own money) | practice_soccer (go to the soccer field and practise) | practice_basketball (go to the court and shoot hoops) | go_out (place: "the park", "the beach", "Funland", "the pool", "a friend's house") | ask_money (amount, reason) | none
 Reply ONLY with JSON: {"replies":[{"kid":"Name","text":"..."}],"actions":[{"kid":"Name","do":"come_to_parent"},{"kid":"Name","do":"go_out","place":"the park"},{"kid":"Name","do":"ask_money","amount":30,"reason":"new clothes"}]}`;
   let out=null;try{out=await S.json(prompt,{modelTier:'quick',cache:false});}catch(e){out=null;}
   chatBusy=false;if(!out||!Array.isArray(out.replies)){ruleChat(text);return;}
@@ -4960,7 +4960,7 @@ const MP={lots:new Map(),/* lotId -> {uid,pid,n,sign,uids:[]} */land:{},/* uid -
   pend:null,told:new Set(),/* my car ask */gifts:new Map(),seenAsk:new Set(),seenGift:new Set(store.get('lul6.giftsGot')||[])};
 const mpUid=()=>window.FBX&&FBX.uid;
 /* which version of the game this is, so friends can check they match */
-const LUL_VER='10 Dec 8pm';
+const LUL_VER='12 Dec 3:30pm';
 {const cn=document.getElementById('cloudNote');if(cn){const v=document.createElement('p');v.id='verNote';v.style.cssText='font-size:11px;opacity:.55;margin:4px 0 0;text-align:center';v.textContent=`Version ${LUL_VER} · ${window.LUL_WEB?'website':'Claude'}`;cn.after(v);}}
 NET.ext=NET.ext||{};
 
@@ -5140,6 +5140,198 @@ $('#jobBody').addEventListener('click',e=>{const b=e.target.closest('[data-bsit]
   jobDone(b.dataset.bsit===t.ans,b.dataset.bsit===t.ans?anyOf([`${t.kid} is happy again! 😊`,`${t.kid} gives you a big hug 🤗`,`Great babysitting! ${t.kid} is all smiles`]):`Hmm, that's not what ${t.kid} needed. Try the next one!`);},true);
 /* where babysitters start work */
 {const bi=buildInteriors;buildInteriors=function(){const r=bi.apply(this,arguments);try{const I=INT.daycare;if(I&&!I.sitWork){I.sitWork=1;I.work=I.work||{};I.work.babysitter={at:[6,4,0],cust:[6,6.4,Math.PI]};I.spot(6,4,workAct('babysitter','Start your babysitting shift 🧸'));}}catch(e){console.error(e);}return r;};}
+/* ================= Sports: Soccer Saturdays and Basketball Wednesdays =================
+   Sign up at the club booths, play or watch games on game day, practise any time,
+   a grand final after every 5 games (soccer finals at South City Stadium), and Snatch the ball. */
+const WD=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],WDL=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const wday=()=>((world.day-1)%7+7)%7;
+const SPORT={
+  soccer:{n:'Soccer',ic:'⚽',day:5,h:[9,12],team:5,len:180,ball:'#ffffff',f:{x:-175,z:-371,L:48,W:28,G:5},fin:{x:-140,z:-625,L:44,W:29,G:4,name:'South City Stadium'},booth:[-160,-337]},
+  bball:{n:'Basketball',ic:'🏀',day:2,h:[16,19],team:3,len:150,ball:'#ff7a1a',f:{x:-99,z:-330,L:14.4,W:10.5,hoopY:3.05},booth:[-99,-316]}};
+const SPTEAMS=['Curl Curl Crabs','Dee Why Dolphins','Manly Marlins','Collaroy Cockatoos','Freshie Falcons','Narrabeen Nippers','Bondi Bluebottles','Palmy Pelicans'];
+function spD(k){world.sports=world.sports||{};return world.sports[k]||(world.sports[k]={me:0,kids:[],played:0,wins:0,trophies:0,last:-1});}
+const isFinal=k=>spD(k).played%6===5;
+const gameDay=k=>wday()===SPORT[k].day;
+const gameOn=k=>{const h=world.time*24;return gameDay(k)&&h>=SPORT[k].h[0]&&h<SPORT[k].h[1]&&spD(k).last!==world.day;};
+const fmtH=h=>`${(h%12)||12}${h<12?'am':'pm'}`;
+
+/* ---- days of the week on the clock ---- */
+{const uc=updClock;updClock=function(){uc.apply(this,arguments);try{const el=$('#clock');const d=wday();el.textContent=`${WD[d]}${d===5?' ⚽':d===2?' 🏀':''} · `+el.textContent;}catch(e){}};}
+let sdT=0;ANIMS.push(dt=>{if(!world||mode==='menu')return;sdT-=dt;if(sdT>0)return;sdT=1;const h=world.time*24,F=world.flags||(world.flags={});
+  for(const k in SPORT){const S=SPORT[k];if(gameDay(k)&&h>=S.h[0]-1&&h<S.h[1]&&F['sday'+k]!==world.day){F['sday'+k]=world.day;
+    toast(`It's ${WDL[S.day]}, ${S.n} Day! ${S.ic} ${isFinal(k)?`Today is the GRAND FINAL${S.fin?' at '+S.fin.name:''}! 🏆`:`Games ${fmtH(S.h[0])} to ${fmtH(S.h[1])}.`} Sign up at the ${S.n} Club booth.`,6000);}}});
+
+/* ---- club booths ---- */
+{const bw=buildWorld;buildWorld=function(){const r=bw.apply(this,arguments);try{const g=new THREE.Group();scene.add(g);
+  for(const k in SPORT){const S=SPORT[k],[x,z]=S.booth;bx(g,3.2,2.6,2.2,x,0,z,M(k==='soccer'?'#3f9b4a':'#ff7a1a'));bx(g,3.6,.25,2.6,x,2.6,z,M('#ffffff'));bx(g,2.2,.9,.1,x,1.2,z-1.11,M('#fff6c8'));
+    sign(`${S.n} Club ${S.ic}`,k==='soccer'?'#3f9b4a':'#ff7a1a',2.8,x,3.4,z-1.2,Math.PI);
+    SPOTS.push({kind:'fn',x,z:z-2.2,y:0,r:2.6,acts:()=>boothActs(k)});}
+  const F=SPORT.soccer.fin;SPOTS.push({kind:'fn',x:F.x,z:F.z+F.W+19,y:0,r:3,acts:()=>{const k='soccer';if(!isFinal(k)||!gameOn(k))return [];return [[`Play the Soccer Grand Final 🏆`,()=>startGame(k)]];}});}catch(e){console.error(e);}return r;};}
+function boothActs(k){const S=SPORT[k],D=spD(k),A=[];
+  if(gameOn(k)&&(D.me||D.kids.length)){if(isFinal(k)&&S.fin)A.push([`Grand Final is at ${S.fin.name}! Show me 🏆`,()=>{world.wp={x:S.fin.x,z:S.fin.z+S.fin.W+19,n:`${S.n} Grand Final`};toast('Follow the pink marker to the stadium 🏟️',3000);}]);
+    else A.push([D.me?`Play today's ${S.n.toLowerCase()} game ${S.ic}`:`Watch ${D.kids.join(' and ')}'s game ${S.ic}`,()=>startGame(k)]);}
+  if(k==='soccer')A.push(['Practise soccer ⚽',()=>startPractice()]);
+  if(!D.me)A.push([`Sign up for ${S.n.toLowerCase()} (30 coins) ${S.ic}`,()=>{if(world.coins<30){toast('You need 30 coins');return;}world.coins-=30;D.me=1;updHUD();save();toast(`You're on the team! Games are every ${WDL[S.day]} ${fmtH(S.h[0])} to ${fmtH(S.h[1])} ${S.ic}`,4500);}]);
+  for(const kk of kids())if(kStage(kk)!=='baby'&&!D.kids.includes(kk.name))A.push([`Sign up ${kk.name} for ${S.n.toLowerCase()} ${S.ic}`,()=>{D.kids.push(kk.name);save();const R=KR.get(kk);if(R)kSay(R,`Yay! I'm on the ${S.n.toLowerCase()} team! ${S.ic}`);toast(`${kk.name} is signed up! Games are every ${WDL[S.day]} ${fmtH(S.h[0])} ${S.ic}`,4000);}]);
+  A.push([`When's the next game? 📅`,()=>{const left=(S.day-wday()+7)%7;toast(`${S.n} games are every ${WDL[S.day]}, ${fmtH(S.h[0])} to ${fmtH(S.h[1])}${left===0?' (that\'s today!)':left===1?' (tomorrow!)':` (in ${left} days)`}. Season: ${D.played%6} of 5 games played, then the Grand Final 🏆${D.trophies?` · Trophies: ${'🏆'.repeat(Math.min(D.trophies,5))}`:''}`,6000);}]);
+  return A;}
+
+/* ---- kids go to their games ---- */
+let skT=0;ANIMS.push(dt=>{if(!world||!world.babies||mode==='menu')return;skT-=dt;if(skT>0)return;skT=.5;const h=world.time*24;
+  for(const k in SPORT){const S=SPORT[k],D=spD(k);if(!D.kids.length)continue;
+    for(const R of KR.values()){if(!R.m||R.stage==='baby'||!D.kids.includes(R.k.name))continue;
+      if(gameOn(k)&&h>=S.h[0]-.5&&R.st==='home'&&R.lastSport!==world.day+k){R.lastSport=world.day+k;R.st='sport';R.sport=k;
+        fLog(R.k.name,isFinal(k)?`It's the GRAND FINAL today${S.fin?' at '+S.fin.name:''}! Please come and watch! 🏆`:`${S.n} day! I'm off to my game ${S.ic} Come and watch at ${fmtH(S.h[0])}!`);}}
+    /* nobody came: the game still happens */
+    if(gameDay(k)&&h>=S.h[1]&&D.last!==world.day&&!SG){const players=[...KR.values()].filter(R=>R.st==='sport'&&R.sport===k);if(players.length)simGame(k,players);}}});
+function simGame(k,players){const S=SPORT[k],D=spD(k),fin=isFinal(k);let us,them;if(k==='soccer'){us=Math.floor(Math.random()*4);them=Math.floor(Math.random()*4);}else{us=12+Math.floor(Math.random()*16);them=12+Math.floor(Math.random()*16);}
+  D.played++;D.last=world.day;if(us>them){D.wins++;if(fin)D.trophies++;}
+  for(const R of players){const mine=k==='soccer'?Math.floor(Math.random()*(Math.min(us,2)+1)):2*Math.floor(Math.random()*5);R.st='home';placeHome(R);addLove&&addLove(R,1);
+    fLog(R.k.name,`${us>them?(fin?'WE WON THE GRAND FINAL! 🏆🎉':'We won'):us===them?'We drew':'We lost'} ${us}-${them}! ${mine?`I got ${mine} ${k==='soccer'?'goal'+(mine>1?'s':''):'points'}! `:''}${us>them?'':'Next time!'} ${S.ic}`);}save();}
+
+/* ================= the game itself ================= */
+let SG=null;
+function sportHUD(){let d=$('#sportHUD');if(!d){d=document.createElement('div');d.id='sportHUD';d.style.cssText='position:fixed;top:54px;left:50%;transform:translateX(-50%);z-index:30;background:rgba(20,24,48,.85);color:#fff;border-radius:14px;padding:6px 14px;font:600 15px/1.3 inherit;text-align:center;pointer-events:none;white-space:nowrap';document.body.appendChild(d);}return d;}
+function mkPlayer(team,kit,kid){const look=Object.assign({},DEF_CHAR,{gender:Math.random()<.5?'girl':'boy',hair:anyOf(['messy','short','ponytail','bob','spiky']),hairC:anyOf(['#3b2618','#6b3e1f','#e8c06a','#1a1a1a','#a0522d']),skin:anyOf(SKINS)});
+  const g=new THREE.Group(),m=buildChar(look,{id:'_sp'+team,top:{s:'tee',c:kit},bot:{s:'shorts',c:'#ffffff'},shoes:'#222222'});g.add(m.root);if(kid)g.scale.setScalar(.8);scene.add(g);return{g,m};}
+function ballMesh(c){const b=new THREE.Mesh(new THREE.SphereGeometry(c==='#ffffff'?.22:.24,14,10),M(c));scene.add(b);return b;}
+function startGame(k,practice){if(SG)return;const S=SPORT[k],D=spD(k),fin=!practice&&isFinal(k)&&S.fin,F=fin?S.fin:S.f;
+  const kidsIn=practice?[]:[...KR.values()].filter(R=>R.m&&R.stage!=='baby'&&D.kids.includes(R.k.name)&&(R.st==='sport'||R.st==='follow'||R.st==='home'));
+  const me=practice||!!D.me,opp=anyOf(SPTEAMS.filter(t=>t!=='Curl Curl Crabs'));
+  SG={k,F,fin,practice,me,opp,us:'Curl Curl Crabs',score:[0,0],t:practice?1e9:S.len,ents:[],ball:{x:F.x,z:F.z,y:.22,vx:0,vz:0,vy:0,last:null},bm:ballMesh(S.ball),pause:1.5,hold:null,fly:null,kids:kidsIn,meGoals:0,pTry:0,pGoal:0,cheerT:0,prevX:pl.x,prevZ:pl.z};
+  if(fin){pl.x=F.x-8;pl.z=F.z;pl.y=0;}else if(practice){pl.x=F.x+F.L-16;pl.z=F.z+2;}else if(Math.hypot(pl.x-F.x,pl.z-F.z)>F.L+15){pl.x=F.x-6;pl.z=F.z+F.W+2;}
+  const mk=(team,role,kid)=>{const e={team,role,kid,x:F.x,z:F.z,cd:0,stun:0,spd:kid?4.3:5.3};if(kid){e.g=kid.g;e.m=kid.m;kid.st='sport';kid.sport=k;}else{const o=mkPlayer(team,team?'#e04e3a':'#4d96ff',false);e.g=o.g;e.m=o.m;}SG.ents.push(e);return e;};
+  if(practice){mk(1,'gk');}
+  else{const n=S.team;if(me)SG.ents.push({team:0,role:'me',me:true,x:pl.x,z:pl.z,cd:0,stun:0});for(const R of kidsIn)mk(0,'fw',R);
+    if(k==='soccer')mk(0,'gk');while(SG.ents.filter(e=>e.team===0).length<n)mk(0,'fw');if(k==='soccer')mk(1,'gk');while(SG.ents.filter(e=>e.team===1).length<n)mk(1,'fw');}
+  SG.ents.filter(e=>e.team===0&&!e.me).forEach((e,i)=>e.n=i);SG.ents.filter(e=>e.team===1).forEach((e,i)=>e.n=i);
+  kickoff(0);
+  if(practice)toast('Kick the ball into the goal! Walk to the ball and tap Kick ⚽',4000);
+  else toast(`${fin?'🏆 GRAND FINAL! ':''}${SG.us} vs ${SG.opp}! ${me?(k==='soccer'?'Run to the ball and tap Kick. Get close to someone with the ball and tap Snatch!':'Grab the ball, then Shoot or Pass. Snatch it from the other team!'):'Cheer them on! 📣'}`,5000);}
+function startPractice(){startGame('soccer',true);}
+/* where everyone stands */
+function homeSpot(e){const F=SG.F,dir=e.team?-1:1;if(e.role==='gk')return[F.x-dir*(F.L-1.5),F.z];
+  const mates=SG.ents.filter(x=>x.team===e.team&&x.role!=='gk'),i=Math.max(0,mates.indexOf(e)),n=Math.max(1,mates.length);
+  const lane=F.z+((i+.5)/n-.5)*F.W*1.3,depth=SG.k==='soccer'?(i%2?-.35:-.12):-.2;return[F.x+dir*F.L*depth,lane];}
+function kickoff(team){const B=SG.ball,F=SG.F;B.x=F.x;B.z=F.z;B.y=.22;B.vx=B.vz=B.vy=0;SG.hold=null;SG.fly=null;SG.pause=1.5;
+  if(SG.practice){B.x=F.x+F.L-14;B.z=F.z;return;}
+  for(const e of SG.ents){if(e.me)continue;const[hx,hz]=homeSpot(e);e.x=hx;e.z=hz;}
+  if(SG.k==='bball'){const c=SG.ents.filter(e=>e.team===team);SG.hold=c[0]||null;}}
+const epos=e=>e.me?[pl.x,pl.z]:[e.x,e.z];
+const goalX=t=>SG.F.x+(t?-1:1)*SG.F.L;/* where team t is attacking */
+
+/* ---- your buttons ---- */
+{const ca=computeActs;computeActs=function(){if(!SG){const A=ca.apply(this,arguments);try{const k='soccer',F=SPORT.soccer.fin;
+    if(!pl.driving&&!curInt&&isFinal(k)&&gameOn(k)&&(spD(k).me||spD(k).kids.length)&&Math.hypot(pl.x-F.x,pl.z-(F.z+F.W+19))<22)A.unshift([spD(k).me?'Play the Soccer Grand Final 🏆':`Watch ${spD(k).kids.join(' and ')} in the Grand Final 🏆`,()=>startGame(k)]);}catch(e){}return A;}const A=[];if(pl.driving)return A;
+  if(SG.me&&SG.pause<=0){if(SG.k==='soccer'){A.push(['Kick ⚽',()=>meKick()]);const op=snatchTarget();if(op)A.unshift(['Snatch the ball! 🦶',()=>meSnatch(op)]);}
+    else{if(SG.hold&&SG.hold.me){A.push(['Shoot 🏀',()=>meShoot()]);A.push(['Pass ➡️',()=>mePass()]);}else{const op=snatchTarget();if(op)A.push(['Snatch the ball! 🖐️',()=>meSnatch(op)]);}}}
+  if(!SG.me)A.push(['Cheer! 📣',()=>{if(SG.cheerT>0)return;SG.cheerT=4;for(const R of SG.kids){kSay(R,anyOf(['Thanks Mum! 😄','Go team!! 💪','Did you see that?! 🤩']));if(window.addLove)addLove(R,1);}toast('📣 Go Crabs!!',1500);}]);
+  A.push([SG.practice?'Stop practising':'Leave the game',()=>endGame(true)]);return A;};}
+addEventListener('keydown',e=>{if(!SG||e.target.tagName==='INPUT')return;if(e.key===' '&&SG.me&&SG.k==='soccer'){e.preventDefault();meKick();}});
+function snatchTarget(){const B=SG.ball;for(const e of SG.ents){if(e.team!==1||e.stun>0)continue;const near=Math.hypot(e.x-pl.x,e.z-pl.z)<2.3;if(!near)continue;if(SG.k==='bball'?SG.hold===e:Math.hypot(e.x-B.x,e.z-B.z)<1.3)return e;}return null;}
+function meSnatch(e){const me=SG.ents.find(x=>x.me);if(me.cd>0)return;me.cd=.8;if(Math.random()<.68){e.stun=1.6;if(SG.k==='bball'){SG.hold=me;}else{const B=SG.ball;B.x=pl.x+Math.sin(pl.yaw)*.6;B.z=pl.z+Math.cos(pl.yaw)*.6;B.vx=B.vz=0;B.last=me;}toast('Snatched it! 🙌',1200);}else toast('Missed! Try again 😅',1200);}
+function kickBall(fromX,fromZ,tx,tz,pow,loft,who){const B=SG.ball,dx=tx-fromX,dz=tz-fromZ,d=Math.hypot(dx,dz)||1;B.vx=dx/d*pow;B.vz=dz/d*pow;B.vy=loft;B.last=who;}
+function meKick(){const B=SG.ball,me=SG.ents.find(x=>x.me);if(!me||me.cd>0)return;const d=Math.hypot(B.x-pl.x,B.z-pl.z);if(d>1.9){toast('Get closer to the ball!',1000);return;}me.cd=.35;
+  const fx=Math.sin(pl.yaw),fz=Math.cos(pl.yaw),gx=goalX(0),toG=Math.atan2(gx-pl.x,SG.F.z-pl.z);let tx=B.x+fx*20,tz=B.z+fz*20;
+  if(Math.abs(angDiff(pl.yaw,toG))<.7||Math.abs(gx-pl.x)<30){tx=gx+3;tz=SG.F.z+(Math.random()-.5)*(SG.F.G*1.6);}
+  kickBall(B.x,B.z,tx,tz,18,2.2+Math.random()*1.6,me);SG.pTry++;}
+function meShoot(){const me=SG.ents.find(x=>x.me);if(!me||!SG.hold||!SG.hold.me)return;shoot(me);}
+function mePass(){const me=SG.ents.find(x=>x.me);const mates=SG.ents.filter(e=>e.team===0&&!e.me);if(!mates.length){toast('No one to pass to!');return;}mates.sort((a,b)=>Math.hypot(a.x-pl.x,a.z-pl.z)-Math.hypot(b.x-pl.x,b.z-pl.z));pass(me,mates[0]);}
+/* basketball: shots and passes fly through the air */
+function hoopOf(t){return[SG.F.x+(t?-1:1)*SG.F.L,SG.F.z];}
+function shoot(e){const[x,z]=epos(e),[hx,hz]=hoopOf(e.team),d=Math.hypot(hx-x,hz-z);const p=Math.max(.12,Math.min(.85,.9-d*.055))*(e.me?1.05:e.kid?.85:.9);const made=Math.random()<p;
+  SG.hold=null;SG.fly={t:0,T:.55+d*.05,x0:x,z0:z,y0:1.9,x1:hx,z1:hz,y1:SG.F.hoopY,kind:'shot',by:e,made,pts:d>6.7?3:2};}
+function pass(e,to){const[x,z]=epos(e),[tx,tz]=epos(to);SG.hold=null;SG.fly={t:0,T:.45,x0:x,z0:z,y0:1.2,x1:tx,z1:tz,y1:1.2,kind:'pass',by:e,to};}
+function scored(team,pts,by){SG.score[team]+=pts;const msg=SG.k==='soccer'?'GOAL!':pts===3?'THREE POINTER!':'SCORE!';
+  if(by&&by.me){SG.meGoals+=pts;if(SG.practice)SG.pGoal++;}if(by&&by.kid){by.kid.sg=(by.kid.sg||0)+pts;kSay(by.kid,anyOf(['I SCORED!! 🎉','Did you see that?! 🤩','Yesss! 💪']),2500);}
+  toast(SG.practice?`GOAL! ⚽ That's ${SG.pGoal} from ${SG.pTry} shots`:`${msg} ${SPORT[SG.k].ic} ${SG.us} ${SG.score[0]} - ${SG.score[1]} ${SG.opp}`,2200);kickoff(team?0:1);}
+
+/* ---- every frame ---- */
+ANIMS.push((dt,t)=>{if(!SG)return;if(!world||mode!=='live'){endGame(true);return;}const B=SG.ball,F=SG.F;dt=Math.min(dt,.05);
+  if(SG.cheerT>0)SG.cheerT-=dt;if(SG.pause>0)SG.pause-=dt;else if(!SG.practice)SG.t-=dt;
+  const me=SG.ents.find(e=>e.me);if(me){me.x=pl.x;me.z=pl.z;if(me.cd>0)me.cd-=dt;}
+  const pvx=(pl.x-SG.prevX)/Math.max(dt,1e-3),pvz=(pl.z-SG.prevZ)/Math.max(dt,1e-3);SG.prevX=pl.x;SG.prevZ=pl.z;
+  if(SG.k==='soccer')soccerTick(dt,me,pvx,pvz);else bballTick(dt,me);
+  /* draw */
+  for(const e of SG.ents){if(e.me)continue;e.g.visible=!curInt;e.g.position.set(e.x,0,e.z);if(e.kid){e.kid.x=e.x;e.kid.z=e.z;e.kid.y=0;e.m.root.rotation.x=0;e.m.root.position.y=0;}
+    e.g.rotation.y=e.yaw||0;animChar(e.m,e.moving?'run':'idle',t*(e.moving?9:1),1);}
+  if(SG.k==='bball'&&SG.hold){const[x,z]=epos(SG.hold),yw=SG.hold.me?pl.yaw:(SG.hold.yaw||0);B.x=x+Math.sin(yw)*.45+Math.cos(yw)*.25;B.z=z+Math.cos(yw)*.45-Math.sin(yw)*.25;B.y=.25+Math.abs(Math.sin(t*7))*.85;}
+  SG.bm.position.set(B.x,B.y,B.z);
+  const tl=Math.max(0,Math.ceil(SG.t)),mm=Math.floor(tl/60),ss=String(tl%60).padStart(2,'0');
+  sportHUD().hidden=false;sportHUD().innerHTML=SG.practice?`⚽ Practice · ${SG.pGoal} goals from ${SG.pTry} shots`:`${SG.fin?'🏆 GRAND FINAL<br>':''}${SG.us} <b>${SG.score[0]} - ${SG.score[1]}</b> ${SG.opp} · ${mm}:${ss}`;
+  if(!SG.practice&&SG.t<=0)endGame(false);});
+function moveTo(e,tx,tz,dt,spd){const dx=tx-e.x,dz=tz-e.z,d=Math.hypot(dx,dz);if(d<.15){e.moving=false;return d;}const s=Math.min(d,spd*dt);e.x+=dx/d*s;e.z+=dz/d*s;e.yaw=Math.atan2(dx,dz);e.moving=true;return d;}
+function soccerTick(dt,me,pvx,pvz){const B=SG.ball,F=SG.F;
+  /* ball */
+  if(SG.pause<=0){B.x+=B.vx*dt;B.z+=B.vz*dt;B.y+=B.vy*dt;B.vy-=20*dt;if(B.y<.22){B.y=.22;B.vy=Math.abs(B.vy)>2?-B.vy*.4:0;}const fr=Math.exp(-(B.y>.3?.25:1.1)*dt);B.vx*=fr;B.vz*=fr;}
+  if(Math.abs(B.z-F.z)>F.W){B.z=F.z+Math.sign(B.z-F.z)*F.W;B.vz=-B.vz*.5;}
+  for(const s of [1,-1]){if((B.x-F.x)*s>F.L){if(Math.abs(B.z-F.z)<F.G&&B.y<2.4){if(SG.practice){scored(0,1,B.last);}else scored(s>0?0:1,1,B.last);return;}
+    B.x=F.x+s*F.L;B.vx=-B.vx*.4;if(SG.practice){setTimeout(()=>{if(SG&&SG.practice){B.x=pl.x+Math.sin(pl.yaw)*1.5;B.z=pl.z+Math.cos(pl.yaw)*1.5;B.vx=B.vz=0;}},800);}}}
+  /* you dribble the ball when you run into it */
+  if(me&&SG.pause<=0){const d=Math.hypot(B.x-pl.x,B.z-pl.z),sp=Math.hypot(pvx,pvz);if(d<.75&&sp>.5&&B.y<.6){B.vx=pvx*1.25;B.vz=pvz*1.25;B.last=me;}}
+  if(SG.pause>0)return;
+  const chaser={};for(const tm of [0,1]){let best=null,bd=1e9;for(const e of SG.ents){if(e.team!==tm||e.role==='gk'||e.me||e.stun>0)continue;const d=Math.hypot(e.x-B.x,e.z-B.z);if(d<bd){bd=d;best=e;}}
+    if(tm===0&&me&&Math.hypot(pl.x-B.x,pl.z-B.z)<bd-1)best=null;chaser[tm]=best;}
+  for(const e of SG.ents){if(e.me)continue;if(e.cd>0)e.cd-=dt;if(e.stun>0){e.stun-=dt;e.moving=false;continue;}const dir=e.team?-1:1,spd=e.spd*(SG.practice?.55:1);
+    if(e.role==='gk'){const gx=SG.F.x-dir*(F.L-1.2);moveTo(e,gx,clamp(B.z,F.z-F.G+.6,F.z+F.G-.6),dt,spd*.95);e.yaw=dir>0?Math.PI/2:-Math.PI/2;
+      if(Math.hypot(e.x-B.x,e.z-B.z)<1.4&&e.cd<=0&&B.y<2){e.cd=1;kickBall(B.x,B.z,F.x+dir*8,F.z+(Math.random()-.5)*F.W,15+Math.random()*4,4,e);}continue;}
+    if(chaser[e.team]===e)moveTo(e,B.x-dir*.45,B.z,dt,spd);else{const[hx,hz]=homeSpot(e);moveTo(e,hx+(B.x-F.x)*.55,hz+(B.z-F.z)*.3,dt,spd*.8);}
+    if(Math.hypot(e.x-B.x,e.z-B.z)<1&&e.cd<=0&&B.y<.8){const gx=goalX(e.team),dg=Math.abs(gx-e.x);
+      if(dg<27){e.cd=.9;kickBall(B.x,B.z,gx+dir*2,F.z+(Math.random()-.5)*F.G*1.9,14+Math.random()*5,1.5+Math.random()*2.5,e);}
+      else{const ahead=SG.ents.filter(x=>x.team===e.team&&x!==e&&x.role!=='gk'&&((x.me?pl.x:x.x)-e.x)*dir>3);
+        if(ahead.length&&Math.random()<.4){const to=anyOf(ahead),[tx,tz]=epos(to);e.cd=.7;kickBall(B.x,B.z,tx+dir*1.5,tz,Math.min(16,6+Math.hypot(tx-e.x,tz-e.z)*.45),.6,e);}
+        else{e.cd=.32;kickBall(B.x,B.z,gx,F.z+(e.z-F.z)*.6,6,0,e);}}}
+    /* the other team can snatch the ball off you */
+    if(e.team===1&&me&&Math.hypot(e.x-pl.x,e.z-pl.z)<1.1&&Math.hypot(B.x-pl.x,B.z-pl.z)<1.1&&e.cd<=0&&Math.random()<dt*1.1){e.cd=.8;kickBall(B.x,B.z,goalX(1),F.z,8,0,e);toast(`${SG.opp} snatched it! 😮`,1000);}}}
+function bballTick(dt,me){const B=SG.ball,F=SG.F;if(SG.pause>0)return;
+  if(SG.fly){const f=SG.fly;f.t+=dt;const u=Math.min(1,f.t/f.T);B.x=f.x0+(f.x1-f.x0)*u;B.z=f.z0+(f.z1-f.z0)*u;B.y=f.y0+(f.y1-f.y0)*u+Math.sin(u*Math.PI)*(f.kind==='shot'?2.6:.5);
+    if(u>=1){SG.fly=null;if(f.kind==='shot'){if(f.made){scored(f.by.team,f.pts,f.by);return;}const a=Math.random()*TAU,r=1.5+Math.random()*2;B.x=f.x1-(f.by.team?-1:1)*Math.abs(Math.cos(a))*r;B.z=f.z1+Math.sin(a)*r;B.y=.24;toast(f.by.me?'Missed! Grab the rebound 🏀':'Missed! Rebound!',900);}
+      else{SG.hold=f.to;}}}
+  /* loose ball: whoever gets there first */
+  if(!SG.hold&&!SG.fly){for(const e of SG.ents){const[x,z]=epos(e);if(e.stun>0)continue;if(Math.hypot(x-B.x,z-B.z)<.9){SG.hold=e;break;}}}
+  const H=SG.hold,offTeam=H?H.team:-1;
+  SG.ents.filter(e=>!e.me).forEach((e,idx)=>{if(e.cd>0)e.cd-=dt;if(e.stun>0){e.stun-=dt;e.moving=false;return;}const[hx,hz]=hoopOf(e.team),[ox,oz]=hoopOf(1-e.team),spd=e.spd;
+    if(!H&&!SG.fly){/* chase the loose ball if I'm my team's closest */const mates=SG.ents.filter(x=>x.team===e.team&&!x.me);mates.sort((a,b)=>Math.hypot(a.x-B.x,a.z-B.z)-Math.hypot(b.x-B.x,b.z-B.z));if(mates[0]===e){moveTo(e,B.x,B.z,dt,spd);return;}}
+    if(H===e){e.held=(e.held||0)+dt;const d=Math.hypot(hx-e.x,hz-e.z);const def=SG.ents.some(x=>x.team!==e.team&&Math.hypot((x.me?pl.x:x.x)-e.x,(x.me?pl.z:x.z)-e.z)<1.4);
+      if(d>5.5)moveTo(e,hx-(e.team?-1:1)*4.5,hz+(e.n%2?2:-2),dt,spd*.85);else e.moving=false;
+      if((d<7.5&&Math.random()<dt*(def?.5:1.1))||e.held>4.5){e.held=0;const mates=SG.ents.filter(x=>x.team===e.team&&x!==e);if(def&&mates.length&&Math.random()<.5)pass(e,anyOf(mates));else shoot(e);}return;}
+    e.held=0;
+    if(H&&H.team===e.team){/* get open near the hoop */moveTo(e,hx-(e.team?-1:1)*(3+(e.n%3)),hz+((e.n%3)-1)*3.5,dt,spd*.8);return;}
+    if(H){/* defend: mark the ball carrier or stand between my man and my hoop */const[mx,mz]=epos(H);const tx=mx+(ox-mx)*.15,tz=mz+(oz-mz)*.15;const marker=SG.ents.filter(x=>x.team===e.team&&!x.me).sort((a,b)=>Math.hypot(a.x-mx,a.z-mz)-Math.hypot(b.x-mx,b.z-mz))[0]===e;
+      if(marker){moveTo(e,tx,tz,dt,spd);if(Math.hypot(e.x-mx,e.z-mz)<1.3&&e.cd<=0&&Math.random()<dt*(H.me?.45:.35)){e.cd=1.2;if(Math.random()<.5){SG.hold=e;if(H.me)toast(`${SG.opp} snatched it! 😮`,1000);}}}
+      else moveTo(e,ox+(e.team?1:-1)*3,oz+((e.n%3)-1)*3,dt,spd*.8);}});}
+function endGame(quit){if(!SG)return;const g=SG;SG=null;scene.remove(g.bm);for(const e of g.ents){if(e.me)continue;if(e.kid){e.kid.g.scale.setScalar(1);e.kid.st='follow';}else scene.remove(e.g);}const h=$('#sportHUD');if(h)h.hidden=true;
+  if(g.fin){pl.x=g.F.x;pl.z=g.F.z+g.F.W+19;}
+  if(g.practice){toast(`Practice done! You scored ${g.pGoal} from ${g.pTry} shots ⚽`,3000);return;}
+  if(quit){toast('You left the game',2000);return;}
+  const S=SPORT[g.k],D=spD(g.k),[a,b]=g.score,win=a>b,draw=a===b;D.played++;D.last=world.day;if(win)D.wins++;if(win&&g.fin)D.trophies++;
+  let coins=0;if(g.me){coins=(win?60:draw?30:15)+(g.k==='soccer'?10:3)*g.meGoals;if(g.fin&&win)coins+=300;world.coins+=coins;updHUD();}
+  for(const R of g.kids){const n=R.sg||0;R.sg=0;if(window.addLove)addLove(R,g.me?3:4,g.me?'for playing together':'for coming to watch');kSay(R,win?(g.fin?'WE WON THE GRAND FINAL!!! 🏆🎉':'We won!! 🎉'):draw?'A draw! That was fun 😄':'We lost, but that was so fun! Thanks for coming ❤️',5000);}
+  save();
+  mpAsk(`${S.ic} <b>${g.fin?'GRAND FINAL ':''}Full time!</b><br>${esc(g.us)} <b>${a} - ${b}</b> ${esc(g.opp)}<br>${win?(g.fin?'🏆 CHAMPIONS! You won the Grand Final!':'🎉 You won!'):draw?'🤝 It\'s a draw!':'😅 You lost this time'}${g.me?`<br><small>You scored ${g.meGoals} ${g.k==='soccer'?'goal'+(g.meGoals===1?'':'s'):'points'} · +${coins} coins</small>`:''}<br><small>Season: ${D.played%6===0?'Grand Final done! New season starts next week':`${D.played%6} of 5 games, then the Grand Final`}</small>`,[{t:'Yay!',p:1}]);}
+
+/* ---- kids can go and practise by themselves ---- */
+FQUICK.push(['soccer','Go practise soccer ⚽'],['hoops','Go shoot some hoops 🏀']);
+function kidPractice(R,k){if(!R||R.stage==='baby')return false;if(R.ride){scene.remove(R.ride);R.ride=null;}const F=SPORT[k].f;R.st='kprac';R.sport=k;R.pracUntil=world.day*24+world.time*24+2;R.walk=null;R.roam=null;R.x=F.x+(k==='soccer'?F.L-12:F.L-5)+Math.random()*2;R.z=F.z+(Math.random()-.5)*4;R.y=0;
+  R.pb=R.pb||{bm:null,x:0,z:0,y:.22,vx:0,vz:0,vy:0,cd:0};R.pb.x=R.x+1;R.pb.z=R.z;R.pb.y=.25;return true;}
+{const fs=fSend;fSend=function(kind,text){if(kind!=='soccer'&&kind!=='hoops')return fs.apply(this,arguments);fLog('me',text);const k=kind==='soccer'?'soccer':'bball';const L=bigKids().filter(R=>['home','roam','follow'].includes(R.st));
+  if(!L.length){setTimeout(()=>fLog('Family','Nobody is free to go right now'),500);return;}
+  L.forEach((R,i)=>setTimeout(()=>{if(window.sulky&&sulky(R)){fLog(R.k.name,anyOf(SULK));return;}kidPractice(R,k);fLog(R.k.name,k==='soccer'?'Okay! Off to the soccer field to practise ⚽':'Yay! Going to shoot some hoops 🏀');},600+i*500));};}
+{const dk=doKidAct;doKidAct=function(a){if(a&&(a.do==='practice_soccer'||a.do==='practice_basketball')){const R=findKid(a.kid);if(R)kidPractice(R,a.do==='practice_soccer'?'soccer':'bball');return;}return dk.apply(this,arguments);};}
+ANIMS.push((dt,t)=>{if(!world||!world.babies)return;dt=Math.min(dt,.05);const now=world.day*24+world.time*24;
+  for(const R of KR.values()){const P=R.pb;if(R.st!=='kprac'){if(P&&P.bm){scene.remove(P.bm);P.bm=null;}continue;}if(!R.m)continue;
+    if(now>R.pracUntil||world.time*24>=20){R.st='home';placeHome(R);fLog(R.k.name,anyOf(['Back from practice! I got so many in 😄','Home! My legs are tired 😅','Practice was awesome! 💪']));continue;}
+    const k=R.sport,F=SPORT[k].f,near=Math.hypot(pl.x-R.x,pl.z-R.z)<70&&!curInt;R.g.visible=near;if(!near)continue;
+    if(!P.bm)P.bm=ballMesh(SPORT[k].ball);
+    if(k==='soccer'){const gx=F.x+F.L;P.x+=P.vx*dt;P.z+=P.vz*dt;const fr=Math.exp(-1.1*dt);P.vx*=fr;P.vz*=fr;if(P.x>gx||Math.abs(P.z-F.z)>F.W){if(P.x>gx&&Math.abs(P.z-F.z)<F.G&&Math.random()<.6)kSay(R,anyOf(['GOAL! ⚽','Yesss!','Top corner! 😎']),1500);P.x=gx-12-Math.random()*6;P.z=F.z+(Math.random()-.5)*10;P.vx=P.vz=0;}
+      const d=Math.hypot(P.x-R.x,P.z-R.z);if(d>.6){const s=Math.min(d,3.8*dt);R.x+=(P.x-R.x)/d*s;R.z+=(P.z-R.z)/d*s;R.g.rotation.y=Math.atan2(P.x-R.x,P.z-R.z);animChar(R.m,'walk',t*8,1);}
+      else{P.cd-=dt;animChar(R.m,'idle',t,1);if(P.cd<=0){P.cd=.8;const tz=F.z+(Math.random()-.5)*F.G*2.2,dx=gx-P.x,dz=tz-P.z,dd=Math.hypot(dx,dz)||1,pw=Math.min(15,4+dd*.6);P.vx=dx/dd*pw;P.vz=dz/dd*pw;}}P.y=.22;}
+    else{/* walk to a spot near the hoop, then shoot */const hx=F.x+F.L,hz=F.z;if(P.tx==null){P.tx=hx-3-Math.random()*4;P.tz=hz+(Math.random()-.5)*6;P.st=-1;}
+      const d=Math.hypot(P.tx-R.x,P.tz-R.z);if(d>.2&&P.st<0){const s2=Math.min(d,3*dt);R.x+=(P.tx-R.x)/d*s2;R.z+=(P.tz-R.z)/d*s2;R.g.rotation.y=Math.atan2(P.tx-R.x,P.tz-R.z);animChar(R.m,'walk',t*8,1);P.x=R.x+.4;P.z=R.z;P.y=.25+Math.abs(Math.sin(t*7))*.8;}
+      else{if(P.st<0)P.st=0;P.st+=dt;const u=Math.min(1,P.st/.9);P.x=R.x+(hx-R.x)*u;P.z=R.z+(hz-R.z)*u;P.y=1.9+(3.05-1.9)*u+Math.sin(u*Math.PI)*2.2;
+        if(u>=1)P.y=Math.max(.24,3.05-4*(P.st-.9));R.g.rotation.y=Math.atan2(hx-R.x,hz-R.z);animChar(R.m,'idle',t,1);if(P.st>2.2){P.tx=null;if(Math.random()<.5)kSay(R,anyOf(['Swish! 🏀','Nothing but net!','Got it! 😎']),1300);}}}
+    R.y=0;R.g.position.set(R.x,0,R.z);P.bm.position.set(P.x,P.y,P.z);}});
+WHERE.kprac='Practising sport ⚽';WHERE.sport='At their game 🏆';
 /* ================= thumbnails ================= */
 let TR=null,tsc=null,tcam=null;const THUMB={};
 function thumb(id){if(THUMB[id])return THUMB[id];
