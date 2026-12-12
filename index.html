@@ -2879,11 +2879,11 @@ function applySwimsuit(){rebuildPlayer();toast(world.swimsuit?'Ready to swim!':'
 
 /* ---- hospital ---- */
 function healLeg(cost){if(world.coins<cost){toast(`You need ${cost} coins for the doctor`);return;}world.coins-=cost;updHUD();fade('X-ray... cast... all fixed!',()=>{world.injury=null;updInjuryUI();save();setTimeout(()=>toast('Your leg is all better! No more limping',3500),400);},900);}
-function updInjuryUI(){const b=$('#bAmb');if(b)b.hidden=!world||!world.injury;}
+function updInjuryUI(){const b=$('#bAmb');if(b)b.hidden=!world||!world.injury||!!world.injury.cast;}
 function breakLeg(why){if(!world||world.injury)return;world.injury={day:world.day};updInjuryUI();save();say('OUCH!');toast(`${why||'Ouch! You tripped and broke your leg.'} Go to South City Hospital or tap 🚑 to call an ambulance`,6000);}
-function callAmbulance(){const birth=pregReady();if(!world.injury&&!birth)return;if(world.coins<50){toast('An ambulance costs 50 coins');return;}world.coins-=50;updHUD();if(pl.flying||pl.skiing||pl.lift||pl.surf){toast('Finish what you are doing first');return;}if(job)endJob();
+function callAmbulance(){const birth=pregReady();if((!world.injury||world.injury.cast)&&!birth)return;if(world.coins<50){toast('An ambulance costs 50 coins');return;}world.coins-=50;updHUD();if(pl.flying||pl.skiing||pl.lift||pl.surf){toast('Finish what you are doing first');return;}if(job)endJob();
   fade(birth?'Nee-naw! The ambulance is rushing you to hospital!':'Nee-naw! The ambulance is on its way...',()=>{if(pl.driving)exitVehicle();enterInt('carpark',{x:114,z:-307.8,y:0,yaw:0},{tower:HOSP_T,at:[8.5,14.2,Math.PI]});setTimeout(()=>{toast(birth?'The ambulance drives down into the hospital! The paramedics take you up to the Birth Suite 👶':'The ambulance drives down into the hospital! The paramedics take you up to Broken Bones 🦴',4000);setTimeout(()=>fade('Going up in the lift...',()=>enterInt(birth?'hosp_birth':'hosp_bones',null,{}),600),2600);},700);},1200);}
-let injT=0;ANIMS.push(dt=>{const ab=$('#bAmb');if(ab)ab.hidden=!(world&&(world.injury||pregReady())&&mode==='live'&&!(curInt&&(curInt.id.startsWith('hosp')||(curInt.id==='carpark'&&intOpt&&intOpt.tower===HOSP_T))));if(!world||mode!=='live')return;
+let injT=0;ANIMS.push(dt=>{const ab=$('#bAmb');if(ab)ab.hidden=!(world&&((world.injury&&!world.injury.cast)||pregReady())&&mode==='live'&&!(curInt&&(curInt.id.startsWith('hosp')||(curInt.id==='carpark'&&intOpt&&intOpt.tower===HOSP_T))));if(!world||mode!=='live')return;
   injT+=dt;if(injT>60){injT=0;const moving=Math.abs(joy.x)+Math.abs(joy.y)>.5||KEY.w||KEY.a||KEY.s||KEY.d;if(moving&&!curInt&&!pl.driving&&!pl.flying&&Math.random()<.003)breakLeg();}});
 
 /* ---- driving test ---- */
@@ -4199,7 +4199,7 @@ function injKind(){const J=world&&world.injury;if(!J)return '';const p=J.part||'
 function injLegs(){const k=injKind();return k==='foot'||k==='knee';}
 function injSpeed(){if(!world)return 1;if(world.injury){if(!injLegs())return 1;return world.injury.cast?.65:.45;}if(world.hurt&&/leg|foot|ankle|knee/.test(world.hurt.part))return .8;return 1;}
 healLeg=function(cost){const J=world.injury;if(!J)return;if(J.cast){castInfo();return;}if(world.coins<cost){toast(`You need ${cost} coins for the doctor`);return;}world.coins-=cost;updHUD();const k=injKind();
-  fade(k==='arm'?'Putting on a cast and a sling...':k==='knee'?'Strapping up your knee and getting you some crutches...':'Putting on a moon boot and getting you some crutches...',()=>{J.cast={day:world.day};save();
+  fade(k==='arm'?'Putting on a cast...':k==='knee'?'Strapping up your knee and getting you some crutches...':'Putting on a moon boot and getting you some crutches...',()=>{J.cast={day:world.day};save();
     setTimeout(()=>toast(`All done! Keep it on for 3 days so your ${J.part} can heal. Then the hospital will check it with another X-ray 🩹`,6000),400);},1200);};
 function castInfo(){const J=world.injury;const left=Math.max(0,3-(world.day-J.cast.day));toast(left>0?`Your ${J.part} is still healing. Keep your cast on for ${left} more day${left===1?'':'s'} 🩹`:'Your 3 days are up!',4000);}
 /* after 3 days the cast comes off; a check X-ray at the hospital confirms it healed */
@@ -4212,11 +4212,11 @@ ANIMS.push(()=>{if(!world||!world.injury||!world.injury.cast)return;const J=worl
 let castSig='',castObjs=[];
 function applyCast(){castObjs.forEach(o=>o.parent&&o.parent.remove(o));castObjs=[];const m=plModel;if(!m||!world||!world.injury||!world.injury.cast)return;const k=injKind();
   const add=(par,w,h,d,x,y,z,col)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),M(col));o.position.set(x,y,z);o.castShadow=true;par.add(o);castObjs.push(o);return o;};
-  if(k==='arm'){add(m.elbows[1],.15,.24,.17,0,-.17,0,'#ffffff');add(m.elbows[1],.135,.06,.155,0,-.3,0,'#f2f2f2');const s1=add(m.torso,.07,.62,.03,.06,.2,.135,'#4d96ff');s1.rotation.z=-.62;add(m.torso,.34,.1,.2,.12,-.07,.17,'#4d96ff');}
+  if(k==='arm'){add(m.elbows[1],.15,.24,.17,0,-.17,0,'#ffffff');add(m.elbows[1],.135,.06,.155,0,-.3,0,'#f2f2f2');}
   if(k==='foot'){add(m.knees[1],.22,.3,.24,0,-.22,0,'#4a4f58');add(m.knees[1],.23,.1,.36,0,-.36,.05,'#2f3440');}
   if(k==='foot'||k==='knee'){[0,1].forEach(i=>{const s=i?1:-1;add(m.arms[i],.05,1.18,.05,s*.07,-.66,.02,'#c9ced6');add(m.arms[i],.18,.05,.08,s*.07,-.06,.02,'#2f3440');add(m.arms[i],.09,.04,.06,s*.03,-.42,.08,'#2f3440');});}}
 ANIMS.push(()=>{if(!plModel||!world)return;const J=world.injury;const sig=(J&&J.cast?injKind():'')+'|'+(plModel.root.uuid);if(sig!==castSig){castSig=sig;applyCast();}
-  if(J&&J.cast&&injKind()==='arm'&&!pl.ride){plModel.arms[1].rotation.set(-.25,0,-.12);plModel.elbows[1].rotation.x=-1.45;}
+  
   if(J&&J.cast&&(injKind()==='foot'||injKind()==='knee')&&!pl.ride&&!pl.seat&&!pl.driving){plModel.arms[0].rotation.set(-.12+plModel.arms[0].rotation.x*.25,0,.12);plModel.arms[1].rotation.set(-.12+plModel.arms[1].rotation.x*.25,0,-.12);plModel.elbows[0].rotation.x=plModel.elbows[1].rotation.x=0;}});
 /* ================= Up to 3 main characters in one world (one device) ================= */
 PLOTS.push({id:'starter2',n:'Willow Street starter',x0:-171,z0:40,w:12,d:12,st:1,price:0,loc:'Behind Maple Street',starter:1},{id:'starter3',n:'Willow Street starter B',x0:-157,z0:40,w:12,d:12,st:1,price:0,loc:'Behind Maple Street',starter:1});
@@ -4582,7 +4582,7 @@ FQUICK.push(['come','Come with me 🧳']);
 {const _ca=computeActs;computeActs=function(){const A=_ca.apply(this,arguments);try{if(!world||!world.babies||pl.driving||pl.ride||pl.flying)return A;if(job&&JOBS[job.id]&&JOBS[job.id].game==='fly')return A;
   let ix=A.findIndex(a=>a&&typeof a[0]==='string'&&/board|fly|flight|plane|airport|bus|taxi|ferry|boat|cruise|ship|check.?in|helicopter|sail|holiday|trip|ride|hotel|camp|jet ?ski|travel/i.test(a[0]));
   /* the way to travel always stays on the first button, even with your kids standing next to you */if(ix>0&&/^(Talk to|Let .* play here)/.test(A[0][0])&&[...KR.keys()].some(k=>A[0][0].indexOf(k.name)>=0)){const t=A.splice(ix,1)[0];A.unshift(t);ix=0;}
-  const L=[...KR.values()].filter(canBring);if(!L.length)return A;if(ix>=0&&!A.some(a=>a&&a[2]==='bring'))
+  const L=[...KR.values()].filter(canBring);if(!L.length)return A;/* only when there's a free button, so it never hides a bus route or a destination */if(ix>=0&&A.length<2&&!A.some(a=>a&&a[2]==='bring'))
     A.splice(ix+1,0,[L.length>1?'Bring the kids with me 👨‍👧':`Bring ${L[0].k.name} with me ${L[0].k.g==='girl'?'👧':'👦'}`,()=>bringKids(),'bring']);}catch(e){}return A;};}
 /* buttons in the Family panel too */
 {const rp=renderPanel;renderPanel=function(){const r=rp.apply(this,arguments);if(panel==='family'&&world){const L=[...KR.values()].filter(canBring);const B=$('#panB');if(B&&L.length){const d=document.createElement('div');d.className='chips';d.style.marginTop='10px';
@@ -4961,7 +4961,7 @@ const MP={lots:new Map(),/* lotId -> {uid,pid,n,sign,uids:[]} */land:{},/* uid -
   pend:null,told:new Set(),/* my car ask */gifts:new Map(),seenAsk:new Set(),seenGift:new Set(store.get('lul6.giftsGot')||[])};
 const mpUid=()=>window.FBX&&FBX.uid;
 /* which version of the game this is, so friends can check they match */
-const LUL_VER='12 Dec 6pm';
+const LUL_VER='12 Dec 6:30pm';
 {const cn=document.getElementById('cloudNote');if(cn){const v=document.createElement('p');v.id='verNote';v.style.cssText='font-size:11px;opacity:.55;margin:4px 0 0;text-align:center';v.textContent=`Version ${LUL_VER} · ${window.LUL_WEB?'website':'Claude'}`;cn.after(v);}}
 NET.ext=NET.ext||{};
 
