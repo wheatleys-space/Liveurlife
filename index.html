@@ -2702,7 +2702,7 @@ function buildNorth(road){
   building({x0:110,z0:350,x1:132,z1:368,h:6,kind:'brick',col:'#ffd6a5',face:'w',name:'Pawfect Pets',sign:'#ff9f43',awn:'#ff9f43',spot:{kind:'shop',id:'petshop',label:'Go into Pawfect Pets'}});
   building({x0:110,z0:376,x1:128,z1:390,h:5,kind:'plain',col:'#e8f0e0',face:'w',name:'North Corner Store',sign:'#22b573',awn:'#22b573'});
   SPOTS.push({kind:'fn',x:107.8,z:383,y:0,acts:()=>[['Shop at the Corner Store',()=>openPanel('snack','corner')]]});
-  sign('North City','#1f2340',4,94,3.2,342,-Math.PI/2);[[110,404],[118,410],[60,400],[40,405],[150,360],[160,380]].forEach(([x,z])=>treeAt(x,z));}
+  sign('North City','#1f2340',4,94,3.2,342,-Math.PI/2);[[60,400],[40,405],[150,360],[160,380]].forEach(([x,z])=>treeAt(x,z));}
 INT.carpark.onEnter=showParked;
 /* ================= swimming, waves and surfing ================= */
 const WATERS=[],DECKS=[];
@@ -2884,7 +2884,7 @@ function breakLeg(why){if(!world||world.injury)return;world.injury={day:world.da
 function callAmbulance(){const birth=pregReady();if(!world.injury&&!birth)return;if(world.coins<50){toast('An ambulance costs 50 coins');return;}world.coins-=50;updHUD();if(pl.flying||pl.skiing||pl.lift||pl.surf){toast('Finish what you are doing first');return;}if(job)endJob();
   fade(birth?'Nee-naw! The ambulance is rushing you to hospital!':'Nee-naw! The ambulance is on its way...',()=>{if(pl.driving)exitVehicle();enterInt('carpark',{x:114,z:-307.8,y:0,yaw:0},{tower:HOSP_T,at:[8.5,14.2,Math.PI]});setTimeout(()=>{toast(birth?'The ambulance drives down into the hospital! The paramedics take you up to the Birth Suite 👶':'The ambulance drives down into the hospital! The paramedics take you up to Broken Bones 🦴',4000);setTimeout(()=>fade('Going up in the lift...',()=>enterInt(birth?'hosp_birth':'hosp_bones',null,{}),600),2600);},700);},1200);}
 let injT=0;ANIMS.push(dt=>{const ab=$('#bAmb');if(ab)ab.hidden=!(world&&(world.injury||pregReady())&&mode==='live'&&!(curInt&&(curInt.id.startsWith('hosp')||(curInt.id==='carpark'&&intOpt&&intOpt.tower===HOSP_T))));if(!world||mode!=='live')return;
-  injT+=dt;if(injT>60){injT=0;const moving=Math.abs(joy.x)+Math.abs(joy.y)>.5||KEY.w||KEY.a||KEY.s||KEY.d;if(moving&&!curInt&&!pl.driving&&!pl.flying&&Math.random()<.012)breakLeg();}});
+  injT+=dt;if(injT>60){injT=0;const moving=Math.abs(joy.x)+Math.abs(joy.y)>.5||KEY.w||KEY.a||KEY.s||KEY.d;if(moving&&!curInt&&!pl.driving&&!pl.flying&&Math.random()<.003)breakLeg();}});
 
 /* ---- driving test ---- */
 const DTEST={gates:[[64,-585,0],[94,-595,-Math.PI/2],[134,-590,-Math.PI/2],[154,-615,Math.PI],[134,-640,Math.PI/2],[94,-630,Math.PI/2],[74,-655,Math.PI],[114,-667,-Math.PI/2]],cones:[]};
@@ -3908,8 +3908,9 @@ ANIMS.push(dt=>{if(!world||mode!=='live')return;if(world.health===undefined)worl
 function liftDoors(I,x,z){const g=I.st,fr=M('#5b6270'),st=MS('#c9ced6',90),dz=z-.08;bx(g,2.9,2.8,.1,x,0,z-.02,fr);bx(g,1.18,2.45,.06,x-.6,0,dz,st);bx(g,1.18,2.45,.06,x+.6,0,dz,st);bx(g,.03,2.45,.07,x,0,dz-.01,M('#3a404a'));
   bx(g,.26,.5,.05,x+1.75,.95,dz,fr);bx(g,.12,.12,.04,x+1.75,1.27,dz-.03,M('#ffd23f',{emissive:'#aa8800'}));bx(g,.12,.12,.04,x+1.75,1.03,dz-.03,M('#ffffff'));}
 /* ================= Family life: kids grow up, school run, daycare, dinner, beds, outings, adoption ================= */
-const kStage=k=>{const a=world.day-k.day;return a<2?'baby':a<14?'kid':'teen';};
-const kYears=k=>{const a=world.day-k.day;return a<2?0:Math.min(17,3+Math.floor((a-2)*.75));};
+const KYD=2.5;/* days per year */
+const kStage=k=>{const a=world.day-k.day;return a<4?'baby':a<32?'kid':'teen';};
+const kYears=k=>{const a=world.day-k.day;return a<4?0:Math.min(99,Math.max(2,Math.floor(a/KYD)));};
 const kName=k=>k.name;
 function kids(){return (world&&world.babies)||[];}
 function homePlot(){return PLOTS.find(p=>p.id===world.home&&world.plots&&world.plots[p.id])||PLOTS.find(p=>p.id===world.home)||PLOTS[0];}
@@ -3933,7 +3934,7 @@ ANIMS.push((dt,t)=>{if(!world||!world.babies)return;const h=world.time*24,day=wo
     const F=R.flags,once=key=>{const kk=day+':'+key;if(F[kk])return false;F[kk]=1;return true;};
     /* daily schedule */
     if(h>=7&&h<7.2&&R.st==='bed'){R.st='home';placeHome(R);}
-    if(h>=8&&h<9&&(R.st==='home')&&once('askschool')){if(busKid(R)){kidToBus(R);}else{R.ask='school';kSay(R,st==='teen'?'Can you drive me to school? Or I can ride my scooter! It starts at 9 🏫':'Mum, can you take me to school? It starts at 9! 🏫',6000);}}
+    if(h>=8&&h<9&&(R.st==='home')&&kYears(k)<18&&once('askschool')){if(busKid(R)){kidToBus(R);}else{R.ask='school';kSay(R,st==='teen'?'Can you drive me to school? Or I can ride my scooter! It starts at 9 🏫':'Mum, can you take me to school? It starts at 9! 🏫',6000);}}
     if(h>=9.5&&R.ask==='school'&&R.st==='home'&&once('missed')){R.ask=null;kSay(R,'Oh no, I missed school today 😢 Next time take me to school or daycare!',5000);}
     if(h>=15&&(R.st==='school')&&once('homeschool')){R.st='home';placeHome(R);toast(busKid(R)?`${k.name} caught the bus home from school 🚌`:`${k.name} walked home from school 🎒`,3500);}
     if(h>=17&&R.st==='daycare'&&once('homedaycare')){R.st='home';placeHome(R);toast(`Little Stars Daycare dropped ${k.name} home 🧸`,3500);}
@@ -4043,7 +4044,7 @@ let adoptPick={age:'baby',g:'girl'};
   <input type="text" id="adName" maxlength="14" placeholder="Type a name" style="width:100%;padding:10px;border-radius:12px;border:1px solid #ccd;font-size:16px;margin-top:8px">${nameIdeasHTML(A.g)}<button class="btn primary wide" type="button" data-ad-go="1" style="margin-top:10px">Welcome to the family!</button>`;};}
 $('#panB').addEventListener('click',e=>{if(panel!=='adopt')return;const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.adAge){adoptPick.age=d.adAge;const v=$('#adName').value;renderPanel();$('#adName').value=v;return;}if(d.adG){adoptPick.g=d.adG;const v=$('#adName').value;renderPanel();$('#adName').value=v;return;}
-  if(d.adGo){const nm=($('#adName').value||'').trim();if(!nm){toast('Give them a name first');return;}world.babies=world.babies||[];const off={baby:0,kid:4,teen:16}[adoptPick.age];world.babies.push({name:nm,g:adoptPick.g,day:world.day-off,adopted:1});save();closePanel();
+  if(d.adGo){const nm=($('#adName').value||'').trim();if(!nm){toast('Give them a name first');return;}world.babies=world.babies||[];const off={baby:0,kid:13,teen:35}[adoptPick.age];world.babies.push({name:nm,g:adoptPick.g,day:world.day-off,adopted:1});save();closePanel();
     fade('Signing the papers... 💛',()=>{toast(`Welcome to the family, ${nm}! 💛 ${adoptPick.age==='baby'?'Your baby will ride in the pram with you.':`${nm} will be waiting for you at home.`}`,6000);},1500);}});
 
 /* ---- name ideas for babies and adopted kids ---- */
@@ -4569,7 +4570,7 @@ ANIMS.push((dt,t)=>{if(!world||!world.babies)return;const h=world.time*24,si=sch
     R.g.visible=true;R.g.position.set(R.x,R.y,R.z);}});
 
 /* ---- bring your kids along: holidays, cruises, flights, buses, boats, anywhere ---- */
-function canBring(R){return R.m&&R.stage!=='baby'&&!['follow','school','daycare'].includes(R.st);}
+function canBring(R){return R.m&&R.stage!=='baby'&&!['follow','school','daycare','college','work'].includes(R.st);}
 function bringKids(only){const L=[...KR.values()].filter(R=>canBring(R)&&(!only||R===only));if(!L.length){toast('Everyone is already with you!');return;}
   L.forEach((R,i)=>{if(R.ride){scene.remove(R.ride);R.ride=null;}R.roam=null;R.goal=null;R.walk=null;R.bus=null;R.shopTrip=null;R.ask=null;R.tx=null;R.st='follow';
     const a=pl.yaw+Math.PI+(i%2?.6:-.6);R.x=pl.x+Math.sin(a)*1.5;R.z=pl.z+Math.cos(a)*1.5;R.y=pl.y;if(R.m){R.m.root.rotation.x=0;R.m.root.position.y=0;}});
@@ -4578,7 +4579,7 @@ function bringKids(only){const L=[...KR.values()].filter(R=>canBring(R)&&(!only|
 FQUICK.push(['come','Come with me 🧳']);
 {const _fs=fSend;fSend=function(kind,text){if(kind==='come'){fLog('me',text);const L=[...KR.values()].filter(canBring);if(L.length)setTimeout(()=>bringKids(),600);else{const sch=[...KR.values()].find(R=>R.st==='school'||R.st==='daycare');setTimeout(()=>fLog(sch?sch.k.name:'Family',sch?'I\'m at school! Pick me up after 3 🏫':'We\'re already with you! 😄'),600);}return;}return _fs.apply(this,arguments);};}
 /* a button next to every way of travelling */
-{const _ca=computeActs;computeActs=function(){const A=_ca.apply(this,arguments);try{if(!world||!world.babies||pl.driving||pl.ride||pl.flying)return A;
+{const _ca=computeActs;computeActs=function(){const A=_ca.apply(this,arguments);try{if(!world||!world.babies||pl.driving||pl.ride||pl.flying)return A;if(job&&JOBS[job.id]&&JOBS[job.id].game==='fly')return A;
   let ix=A.findIndex(a=>a&&typeof a[0]==='string'&&/board|fly|flight|plane|airport|bus|taxi|ferry|boat|cruise|ship|check.?in|helicopter|sail|holiday|trip|ride|hotel|camp|jet ?ski|travel/i.test(a[0]));
   /* the way to travel always stays on the first button, even with your kids standing next to you */if(ix>0&&/^(Talk to|Let .* play here)/.test(A[0][0])&&[...KR.keys()].some(k=>A[0][0].indexOf(k.name)>=0)){const t=A.splice(ix,1)[0];A.unshift(t);ix=0;}
   const L=[...KR.values()].filter(canBring);if(!L.length)return A;if(ix>=0&&!A.some(a=>a&&a[2]==='bring'))
@@ -4960,7 +4961,7 @@ const MP={lots:new Map(),/* lotId -> {uid,pid,n,sign,uids:[]} */land:{},/* uid -
   pend:null,told:new Set(),/* my car ask */gifts:new Map(),seenAsk:new Set(),seenGift:new Set(store.get('lul6.giftsGot')||[])};
 const mpUid=()=>window.FBX&&FBX.uid;
 /* which version of the game this is, so friends can check they match */
-const LUL_VER='12 Dec 5pm';
+const LUL_VER='12 Dec 6pm';
 {const cn=document.getElementById('cloudNote');if(cn){const v=document.createElement('p');v.id='verNote';v.style.cssText='font-size:11px;opacity:.55;margin:4px 0 0;text-align:center';v.textContent=`Version ${LUL_VER} · ${window.LUL_WEB?'website':'Claude'}`;cn.after(v);}}
 NET.ext=NET.ext||{};
 
@@ -5335,16 +5336,19 @@ WHERE.kprac='Practising sport ⚽';WHERE.sport='At their game 🏆';
 /* ================= Gymnastics: South City Gymnastics =================
    One-button apparatus games in the style of Gym High Bar: hold to swing, flip and tuck; let go to release and open up.
    High bar, uneven bars, vault, beam and floor. Sunday is Gymnastics Comp day: a random routine, judged, with medals. */
-const GYMB={x0:150,z0:-356,x1:182,z1:-330};PLACES.push(['Gymnastics','🤸',166,-328]);
+const GYMB={x0:110,z0:398,x1:138,z1:424};PLACES.push(['Gymnastics','🤸',107,411]);
 const GYMEV={hb:{n:'High bar',ic:'🤸'},ub:{n:'Uneven bars',ic:'🤸‍♀️'},vault:{n:'Vault',ic:'🏃'},beam:{n:'Beam',ic:'🧘'},floor:{n:'Floor',ic:'🤾'}};
-const GYMHELP={hb:'Hold to swing higher. Let go to release the bar. In the air: hold to tuck and flip, let go to open up. Fly back to the bar to catch it, or land on your feet to finish!',
-  ub:'Same as high bar, but there are two bars to catch. Hold to swing, let go to release. Tuck to flip, open up to catch or land!',
-  vault:'Tap when you reach the springboard. Hold to flip, let go to open up and land on your feet.',
+const GYMSH={tuck:['Tuck',2.3,1,1],pike:['Pike',1.8,.8,1.3],straddle:['Straddle',1.6,.72,1.15],layout:['Layout',1.25,.6,1.6]};/* name, spin off the bar, spin from the floor, points */
+const GYMHELP={hb:'Hold to swing. Let go to release. In the air, hold and slide your finger to pick a shape: stay still = tuck, slide sideways = pike, slide up = layout, slide down = straddle. Let go to open up and catch the bar. Swipe sideways at the top of a swing for a pirouette!',
+  ub:'Two bars to catch! Hold to swing, let go to release. In the air, hold and slide to change shape: still = tuck, sideways = pike, up = layout, down = straddle. Let go to catch.',
+  vault:'Tap at the springboard. Then hold to flip and slide to change shape (sideways = pike, up = layout). Let go to land.',
   beam:'Tap to jump. Hold to flip, let go to land back on the beam. Near the end, tap to dismount!',
-  floor:'Three tumbling passes. Tap at the yellow line to take off. Hold to flip, let go to land.'};
+  floor:'Three passes. Tap at the yellow line, then hold to flip. Slide sideways for pike, up for layout, down for straddle. Let go to land.'};
 function gymD(){world.gym=world.gym||{me:0,kids:[],medals:[],best:{},last:-1};return world.gym;}
 const gymCompOn=()=>wday()===6&&world.time*24>=10&&world.time*24<14&&gymD().last!==world.day;
-{const bw=buildWorld;buildWorld=function(){const r=bw.apply(this,arguments);try{building({x0:GYMB.x0,z0:GYMB.z0,x1:GYMB.x1,z1:GYMB.z1,h:8,kind:'plain',col:'#e8f0ff',face:'s',name:'South City Gymnastics',sign:'#8a5cff',awn:'#ff5d8f',spot:{kind:'shop',id:'gymcentre',label:'Go into South City Gymnastics 🤸'}});}catch(e){console.error(e);}return r;};}
+/* buildings added after the city mesh is made need their own mesh */
+function lateBuild(fn){for(const k in CB){const B=CB[k];B.p=[];B.n=[];B.u=[];B.c=[];B.i=[];}try{fn();}catch(e){console.error(e);}finishCity();}
+{const bw=buildWorld;buildWorld=function(){const r=bw.apply(this,arguments);lateBuild(()=>building({x0:GYMB.x0,z0:GYMB.z0,x1:GYMB.x1,z1:GYMB.z1,h:8,kind:'plain',col:'#e8f0ff',face:'w',name:'South City Gymnastics',sign:'#8a5cff',awn:'#ff5d8f',spot:{kind:'shop',id:'gymcentre',label:'Go into South City Gymnastics 🤸'}}));return r;};}
 mkInt('gymcentre',{n:'South City Gymnastics',w:30,d:20,h:6,floor:'fwood',wall:'#eef3ff',skirt:'#8a5cff',ent:[15,1.7],build(I){
   I.sign('South City Gymnastics','#8a5cff',6,15,4.6,19.95,Math.PI);const blue=M('#4d7cff'),st=M('#c9ced6'),wd=M('#e8c896'),mat=M('#2f6bff');
   bx(I.st,9,.08,9,8,0,12.5,mat);I.spot(8,12.5,()=>gymSpotActs('floor'));
@@ -5367,15 +5371,18 @@ let gyT=0;ANIMS.push(dt=>{if(!world||mode==='menu')return;gyT-=dt;if(gyT>0)retur
 {const uc=updClock;updClock=function(){uc.apply(this,arguments);try{if(wday()===6){const el=$('#clock');el.textContent=el.textContent.replace(/^Sun/,'Sun 🤸');}}catch(e){}};}
 
 /* ================= the apparatus game ================= */
-let GY=null;const GG=12,RR=.95;
+let GY=null,gyP=null;
+function gyShape(dx,dy){const S=GY;if(!S)return;const d=Math.hypot(dx,dy);const sh=d<28?'tuck':Math.abs(dx)>Math.abs(dy)?'pike':dy<0?'layout':'straddle';
+  const s=S.s;if(s.m==='hang'&&Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)&&Math.cos(s.th)<-.75&&S.pirT<=0&&S.giants>0){S.pirT=1.2;S.pir=(S.pir||0)+1;if(S.pir<=4){S.D+=.3;gyFloat('Pirouette! +0.3','#8a5cff');}gyP={x:gyP?gyP.x+dx:0,y:gyP?gyP.y+dy:0};}
+  S.shape=sh;}const GG=12,RR=.95;
 function gymUI(){let d=$('#gymUI');if(d)return d;d=document.createElement('div');d.id='gymUI';d.style.cssText='position:fixed;inset:0;z-index:70;background:#dfe8ff;touch-action:none;user-select:none;-webkit-user-select:none';
   d.innerHTML='<canvas id="gymC" style="position:absolute;inset:0;width:100%;height:100%"></canvas><div id="gymTop" style="position:absolute;top:10px;left:0;right:0;text-align:center;font:700 18px/1.3 inherit;color:#1f2340;pointer-events:none"></div><div id="gymHelp" style="position:absolute;bottom:18px;left:50%;transform:translateX(-50%);width:min(560px,92vw);text-align:center;font:600 14px/1.35 inherit;color:#1f2340;background:rgba(255,255,255,.85);border-radius:12px;padding:8px 12px;pointer-events:none"></div><button type="button" id="gymX" class="btn sm" style="position:absolute;top:10px;right:10px">Exit</button><div id="gymRes" hidden style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;border-radius:18px;padding:16px 20px;box-shadow:0 12px 40px rgba(20,24,60,.3);width:min(380px,92vw);text-align:center"></div>';
-  document.body.appendChild(d);const down=e=>{if(e.target.closest('button')||e.target.closest('#gymRes'))return;e.preventDefault();gyPress(true);},up=e=>{if(e.target.closest('button'))return;gyPress(false);};
-  d.addEventListener('pointerdown',down);d.addEventListener('pointerup',up);d.addEventListener('pointercancel',up);
-  addEventListener('keydown',e=>{if(GY&&e.key===' '){e.preventDefault();if(!e.repeat)gyPress(true);}});addEventListener('keyup',e=>{if(GY&&e.key===' ')gyPress(false);});
+  document.body.appendChild(d);const down=e=>{if(e.target.closest('button')||e.target.closest('#gymRes'))return;e.preventDefault();gyP={x:e.clientX,y:e.clientY};gyPress(true);gyShape(0,0);},up=e=>{if(e.target.closest('button'))return;gyPress(false);},mv=e=>{if(GY&&GY.hold&&gyP)gyShape(e.clientX-gyP.x,e.clientY-gyP.y);};
+  d.addEventListener('pointerdown',down);d.addEventListener('pointerup',up);d.addEventListener('pointercancel',up);d.addEventListener('pointermove',mv);
+  addEventListener('keydown',e=>{if(!GY)return;if(e.key===' '){e.preventDefault();if(!e.repeat){gyPress(true);gyShape(0,0);}}const A={ArrowUp:[0,-60],ArrowDown:[0,60],ArrowLeft:[-60,0],ArrowRight:[60,0]}[e.key];if(A&&GY.hold){e.preventDefault();gyShape(A[0],A[1]);}});addEventListener('keyup',e=>{if(GY&&e.key===' ')gyPress(false);});
   $('#gymX').addEventListener('click',()=>gymClose());d.addEventListener('click',e=>{const b=e.target.closest('[data-gy]');if(!b)return;const a=b.dataset.gy;if(a==='again')gymStart(GY.list,GY.comp,GY.idx,GY.tot);else if(a==='next')gymStart(GY.list,true,GY.idx+1,GY.tot);else gymClose();});return d;}
 function gymStart(list,comp,idx,tot){idx=idx||0;const ev=list[idx];const d=gymUI();d.hidden=false;$('#gymRes').hidden=true;
-  GY={list,comp,idx,tot:tot||[],ev,hold:false,t:0,D:0,ded:0,log:[],done:false,giants:0,pass:0,float:[],lastTurn:0,
+  GY={list,comp,idx,tot:tot||[],ev,hold:false,shape:'tuck',pirT:0,pir:0,t:0,D:0,ded:0,log:[],done:false,giants:0,pass:0,float:[],lastTurn:0,
     bars:ev==='hb'?[[0,2.7]]:ev==='ub'?[[-.9,1.7],[.9,2.5]]:[],s:null};
   const S=GY;if(ev==='hb'||ev==='ub'){const b=S.bars[S.bars.length-1];S.s={m:'hang',bar:b,th:0,om:0,started:false};}
   else if(ev==='vault')S.s={m:'run',x:-9,v:2,board:-1,table:1};
@@ -5397,6 +5404,7 @@ function gyRelease(){const S=GY,s=S.s,b=s.bar,x=b[0]+RR*Math.sin(s.th),y=b[1]-RR
 const wrapA=a=>{a=(a+Math.PI)%(2*Math.PI);if(a<0)a+=2*Math.PI;return a-Math.PI;};
 function gyFloat(t,c){GY.float.push({t,c:c||'#1f2340',life:1.6});}
 function gyStep(dt){const S=GY;if(!S||S.done)return;S.t+=dt;const s=S.s;
+  S.pirT-=dt;
   if(s.m==='hang'){/* swinging: hold at the bottom of the swing to build up */const a=-(GG/RR)*Math.sin(s.th)-.12*s.om;s.om+=a*dt;
     if(S.hold&&s.started){if(Math.abs(s.om)<.4)s.om+=2.5*dt*(s.om>=0?1:-1)+(s.om===0?.6:0);else if(Math.cos(s.th)>.6)s.om+=3.4*dt*Math.sign(s.om);}
     s.om=Math.max(-9,Math.min(9,s.om));s.th+=s.om*dt;const turn=Math.floor((s.th+Math.PI)/(2*Math.PI));if(turn!==S.lastTurn){S.lastTurn=turn;S.giants++;if(S.giants<=10)S.D+=.2;gyFloat('Giant swing! +0.2','#2f6bff');}
@@ -5404,21 +5412,22 @@ function gyStep(dt){const S=GY;if(!S||S.done)return;S.t+=dt;const s=S.s;
   if(s.m==='stand'){if(s.w!=null){s.w-=dt;if(s.w<=0)S.s={m:'run',x:-7,v:2,line:-2};}return;}
   if(s.m==='run'){s.v=Math.min(8,s.v+5*dt);s.x+=s.v*dt;const lim=S.ev==='vault'?s.board+1.4:s.line+1.4;if(s.x>lim){toast(S.ev==='vault'?'Missed the springboard! Run again':'Missed the line! Run again',1300);S.ded+=.3;s.x=S.ev==='vault'?-9:-7;s.v=2;}return;}
   if(s.m==='walk'){s.x+=.8*dt;if(s.x>s.bx1-.1){gyTake(.4,1.5,4,1,true);S.ded+=.3;gyFloat('Dismount! (a bit late)');}return;}
-  if(s.m==='air'){s.tt+=dt;const tuck=S.hold;s.tuck=tuck;s.vy-=GG*dt;s.x+=s.vx*dt;s.y+=s.vy*dt;s.ph+=s.sp*(s.fromBar?(tuck?2.3:1):(tuck?1:.08))*dt;
+  if(s.m==='air'){s.tt+=dt;const tuck=S.hold;s.tuck=tuck;s.shp=tuck?S.shape:null;const SH=GYMSH[S.shape]||GYMSH.tuck;if(tuck){s.st=s.st||{};s.st[S.shape]=(s.st[S.shape]||0)+dt;}s.vy-=GG*dt;s.x+=s.vx*dt;s.y+=s.vy*dt;s.ph+=s.sp*(s.fromBar?(tuck?SH[1]:1):(tuck?SH[2]:.08))*dt;
     /* catch a bar: hands near the bar and body open */
     const hx=s.x-RR*Math.sin(s.ph),hy=s.y+RR*Math.cos(s.ph);
-    if(!tuck&&s.tt>.3)for(const b of S.bars){if(Math.hypot(hx-b[0],hy-b[1])<.42){const fl=Math.floor((Math.abs(s.ph-s.ph0)+.7)/(2*Math.PI));const nm=fl===0?'Tkatchev':fl===1?'Kovacs':'Double Kovacs';
-      S.D+=.6+.4*fl;gyFloat(`${nm}! Caught it! +${(.6+.4*fl).toFixed(1)}`,'#22a35a');S.s={m:'hang',bar:b,th:Math.atan2(s.x-b[0],-(s.y-b[1])),om:Math.max(-9,Math.min(9,s.sp*(tuck?2.3:1))),started:true};S.lastTurn=Math.floor((S.s.th+Math.PI)/(2*Math.PI));return;}}
+    if(!tuck&&s.tt>.3)for(const b of S.bars){if(Math.hypot(hx-b[0],hy-b[1])<.42){const fl=Math.floor((Math.abs(s.ph-s.ph0)+.7)/(2*Math.PI));const bs=gyBest(s),nm=(bs!=='tuck'?GYMSH[bs][0]+' ':'')+(fl===0?'Tkatchev':fl===1?'Kovacs':'Double Kovacs'),v=Math.round((.6+.4*fl)*GYMSH[bs][3]*10)/10;
+      S.D+=v;gyFloat(`${nm}! Caught it! +${v.toFixed(1)}`,'#22a35a');S.s={m:'hang',bar:b,th:Math.atan2(s.x-b[0],-(s.y-b[1])),om:Math.max(-9,Math.min(9,s.sp)),started:true};S.lastTurn=Math.floor((S.s.th+Math.PI)/(2*Math.PI));return;}}
     /* land */
     const groundY=s.beam&&!s.dismount?s.beam.y:0,feetY=s.y-RR*Math.cos(s.ph)*(tuck?.55:1);
     if(s.vy<0&&(feetY<=groundY||s.y<=groundY+.25)){
       if(s.beam&&!s.dismount&&(s.x<s.beam.x0||s.x>s.beam.x1)){if(s.y>.2)return;}
       gyLand(s,groundY);}
     if(s.y<-.5)gyLand(s,0);}}
+function gyBest(s){let b='tuck',bv=0;for(const k in (s.st||{}))if(s.st[k]>.18&&GYMSH[k][3]>bv){bv=GYMSH[k][3];b=k;}return b;}
 function gyLand(s,groundY){const S=GY,e=Math.abs(wrapA(s.ph)),fl=Math.floor((Math.abs(s.ph-s.ph0)+.7)/(2*Math.PI)),onBeam=s.beam&&!s.dismount&&s.x>=s.beam.x0&&s.x<=s.beam.x1&&groundY>0;
-  const nm=fl===0?'Jump':fl===1?(s.tuck?'Salto tuck':'Salto'):fl===2?'Double salto':'Triple salto!';let res,ded=0;
+  const bs=gyBest(s),bn=GYMSH[bs][0].toLowerCase(),nm=fl===0?'Jump':fl===1?`Salto ${bn}`:fl===2?`Double ${bn}`:`Triple ${bn}!`;let res,ded=0;
   if(s.beam&&!s.dismount&&!onBeam){res='Fell off the beam! 😣';ded=1;}else if(e<.3&&!s.tuck){res='Stuck it! ✨';}else if(e<.7){res=s.tuck?'Landed in a squat':'Small step';ded=s.tuck?.2:.3;}else{res='Fall! 😣';ded=1;}
-  S.ded+=ded;const val=S.ev==='vault'?(2+fl*1.1):(s.fromBar||s.dismount||S.ev==='hb'||S.ev==='ub')?(.4+.5*fl):(.3+.6*fl);if(ded<1)S.D+=val;
+  S.ded+=ded;let val=S.ev==='vault'?(2+fl*1.1):(s.fromBar||s.dismount||S.ev==='hb'||S.ev==='ub')?(.4+.5*fl):(.3+.6*fl);if(fl>0)val=Math.round(val*GYMSH[bs][3]*10)/10;if(ded<1)S.D+=val;
   gyFloat(`${nm} · ${res}${ded?` -${ded.toFixed(1)}`:` +${val.toFixed(1)}`}`,ded>=1?'#e04e3a':ded?'#ff9f43':'#22a35a');
   if(S.ev==='vault'){S.ded+=(1-(s.q||0))*.6;return gyEnd();}
   if(S.ev==='hb'||S.ev==='ub'){return gyEnd();}
@@ -5444,17 +5453,87 @@ function gyDraw(){const S=GY,c=$('#gymC');if(!c||!S)return;const W=c.clientWidth
   if(S.ev==='vault'){g.fillStyle='#ff9f43';g.beginPath();g.moveTo(X(-1.6),Y(0));g.lineTo(X(-.4),Y(.25));g.lineTo(X(-.4),Y(0));g.fill();g.fillStyle='#8a5cff';g.fillRect(X(.6),Y(1.25),1*sc,1.25*sc);}
   if(S.ev==='floor'&&s.m==='run'){g.fillStyle='#ffd23f';g.fillRect(X(-2)-3,gy-6,6,10);}
   /* gymnast */
-  let px,py,ang,tuck=false;if(s.m==='hang'){px=s.bar[0]+RR*Math.sin(s.th);py=s.bar[1]-RR*Math.cos(s.th);ang=s.th;}else if(s.m==='air'){px=s.x;py=s.y;ang=s.ph;tuck=s.tuck;}else{px=s.x||0;py=(s.m==='walk'?1.25:0)+RR;ang=0;}
-  gyBody(g,X(px),Y(py),ang,sc,tuck,s.m==='hang',s.m==='run'?S.t:0);
+  let px,py,ang,tuck=false,shp=null;if(s.m==='hang'){px=s.bar[0]+RR*Math.sin(s.th);py=s.bar[1]-RR*Math.cos(s.th);ang=s.th;}else if(s.m==='air'){px=s.x;py=s.y;ang=s.ph;tuck=s.tuck;shp=s.shp;}else{px=s.x||0;py=(s.m==='walk'?1.25:0)+RR;ang=0;}
+  gyBody(g,X(px),Y(py),ang,sc,tuck,s.m==='hang',s.m==='run'?S.t:0,shp,S.pirT>0?S.pirT:0);
+  if(S.hold&&s.m==='air'){g.fillStyle='rgba(138,92,255,.9)';g.font='800 22px system-ui,sans-serif';g.textAlign='center';g.fillText(GYMSH[S.shape][0],W/2,H*.14);}
+  if(gyP&&S.hold&&s.m==='air'){g.fillStyle='rgba(31,35,64,.55)';g.font='600 13px system-ui,sans-serif';g.textAlign='center';const o=[[0,-46,'Layout'],[-58,0,'Pike'],[58,0,'Pike'],[0,52,'Straddle'],[0,4,'Tuck']];for(const [ox,oy,t] of o){g.fillStyle=GYMSH[S.shape][0]===t?'#8a5cff':'rgba(31,35,64,.5)';g.fillText(t,gyP.x+ox,gyP.y+oy);}}
   for(const f of S.float){f.life-=1/60;}S.float=S.float.filter(f=>f.life>0);S.float.forEach((f,i)=>{g.globalAlpha=Math.min(1,f.life);g.fillStyle=f.c;g.font='700 20px system-ui,sans-serif';g.textAlign='center';g.fillText(f.t,W/2,H*.2+i*26);g.globalAlpha=1;});
   const D=Math.min(7,S.D),E=Math.max(0,10-S.ded);g.fillStyle='#1f2340';g.font='600 14px system-ui,sans-serif';g.textAlign='left';g.fillText(`D ${D.toFixed(1)} · E ${E.toFixed(2)}${S.ev==='floor'?` · Pass ${Math.min(3,S.pass+1)}/3`:''}`,12,H-70);}
-function gyBody(g,x,y,ang,sc,tuck,hang,run){const skin=char.skin||'#f6cfae',hair=char.hairC||'#3b2618',leo='#ff5d8f';g.save();g.translate(x,y);g.rotate(-ang);const u=sc*RR;
+function gyBody(g,x,y,ang,sc,tuck,hang,run,shp,pir){const skin=char.skin||'#f6cfae',hair=char.hairC||'#3b2618',leo='#ff5d8f';g.save();g.translate(x,y);g.rotate(-ang);const u=sc*RR;
   /* body points down the +y axis from hands (top) to feet (bottom), drawn about the middle */
   g.lineWidth=Math.max(6,sc*.16);g.strokeStyle=leo;g.beginPath();g.moveTo(0,-u*.45);g.lineTo(0,u*.1);g.stroke();
-  g.strokeStyle=skin;g.lineWidth=Math.max(5,sc*.12);g.beginPath();if(tuck){g.moveTo(0,u*.1);g.lineTo(u*.35,-u*.15);g.lineTo(u*.15,u*.15);}else{const k=run?Math.sin(run*14)*.35:0;g.moveTo(0,u*.1);g.lineTo(u*k,u*1);g.moveTo(0,u*.1);g.lineTo(-u*k,u*1);}g.stroke();
-  g.beginPath();if(hang){g.moveTo(0,-u*.42);g.lineTo(0,-u*1);}else if(tuck){g.moveTo(0,-u*.4);g.lineTo(u*.3,-u*.05);}else{g.moveTo(0,-u*.4);g.lineTo(-u*.25,-u*.8);g.moveTo(0,-u*.4);g.lineTo(u*.25,-u*.8);}g.stroke();
+  if(pir){g.scale(Math.cos(pir*Math.PI*1.67)||.05,1);}
+  g.strokeStyle=skin;g.lineWidth=Math.max(5,sc*.12);g.beginPath();if(tuck&&shp==='pike'){g.moveTo(0,u*.1);g.lineTo(u*.85,-u*.25);}else if(tuck&&shp==='straddle'){g.moveTo(0,u*.1);g.lineTo(u*.75,-u*.05);g.moveTo(0,u*.1);g.lineTo(u*.55,u*.45);}else if(tuck&&shp==='layout'){g.moveTo(0,u*.1);g.lineTo(0,u*1);}else if(tuck){g.moveTo(0,u*.1);g.lineTo(u*.35,-u*.15);g.lineTo(u*.15,u*.15);}else{const k=run?Math.sin(run*14)*.35:0;g.moveTo(0,u*.1);g.lineTo(u*k,u*1);g.moveTo(0,u*.1);g.lineTo(-u*k,u*1);}g.stroke();
+  g.beginPath();if(hang){g.moveTo(0,-u*.42);g.lineTo(0,-u*1);}else if(tuck&&shp==='layout'){g.moveTo(0,-u*.4);g.lineTo(0,-u*1);}else if(tuck&&(shp==='pike'||shp==='straddle')){g.moveTo(0,-u*.4);g.lineTo(u*.7,-u*.3);}else if(tuck){g.moveTo(0,-u*.4);g.lineTo(u*.3,-u*.05);}else{g.moveTo(0,-u*.4);g.lineTo(-u*.25,-u*.8);g.moveTo(0,-u*.4);g.lineTo(u*.25,-u*.8);}g.stroke();
   g.fillStyle=skin;g.beginPath();g.arc(0,-u*.62,u*.17,0,7);g.fill();g.fillStyle=hair;g.beginPath();g.arc(0,-u*.68,u*.17,Math.PI,0);g.fill();g.restore();}
 WHERE.gym='At gymnastics 🤸';
+/* ================= Growing up: slower ageing, birthdays, South City College, grown-up jobs; health 0 = you faint ================= */
+/* old saves: keep each kid the same age they were before ageing slowed down */
+ANIMS.push(()=>{if(!world||world.ageV===2)return;world.ageV=2;for(const k of (world.babies||[])){const a=world.day-k.day;if(a<2)continue;const yrs=Math.min(17,3+Math.floor((a-2)*.75));k.day=world.day-Math.max(4,Math.round(yrs*KYD+.5));k.yrs=kYears(k);}save();});
+/* birthdays */
+let bdT=0;ANIMS.push(dt=>{if(!world||!world.babies)return;bdT-=dt;if(bdT>0)return;bdT=2;for(const k of world.babies){const y=kYears(k);if(k.yrs==null){k.yrs=y;continue;}if(y>k.yrs){k.yrs=y;if(y>=2){toast(`🎂 Happy birthday ${k.name}! ${k.g==='girl'?'She':'He'} is ${y} today!`,5000);fLog(k.name,y===17?'I\'m 17! Can I apply for college soon? 🎓':y===18?'I\'m 18!! I\'m a grown-up now! 🎉 Can I go to college? 🎓':`It's my birthday! I'm ${y}! 🎂🎉`);}save();}}});
+/* grown-ups look grown up */
+{const _km=kidModel;kidModel=function(R){const ad=kYears(R.k)>=18;if(R.m&&R.adultS!==ad)R.stage='';_km.apply(this,arguments);if(R.m){R.adultS=ad;if(ad)R.m.root.scale.setScalar(1);}};}
+
+/* ---------- the college ---------- */
+const COLB={x0:150,z0:-356,x1:182,z1:-330},COL_FEE=800,COL_YRS=3;PLACES.push(['South City College','🎓',166,-328]);
+const KJOBS=[['cashier','Cashier','🛒',40,0],['barista','Barista','☕',50,0],['waiter','Waiter','🍝',55,0],['farm','Farm hand','🚜',45,0],['sales','Car salesperson','🚗',70,0],
+  ['teacher','Teacher','🍎',110,1],['nurse','Nurse','🩺',120,1],['police','Police officer','🚓',130,1],['vet','Vet','🐶',150,1],['bank','Bank officer','🏦',160,1],['architect','Architect','📐',170,1],['lawyer','Lawyer','⚖️',200,1],['doctor','Doctor','👩‍⚕️',220,1],['pilot','Pilot','✈️',250,1]];
+const kjOf=k=>KJOBS.find(j=>j[0]===k.kjob);
+const uniDone=k=>!!(k.uni&&k.uni.grad);
+const inUni=k=>!!(k.uni&&k.uni.start!=null&&!k.uni.grad);
+{const bw=buildWorld;buildWorld=function(){const r=bw.apply(this,arguments);lateBuild(()=>building({x0:COLB.x0,z0:COLB.z0,x1:COLB.x1,z1:COLB.z1,h:10,kind:'brick',col:'#d9c3a5',face:'s',name:'South City College',sign:'#7a1f3d',awn:'#7a1f3d',spot:{kind:'shop',id:'college',label:'Go into South City College 🎓'}}));return r;};}
+mkInt('college',{n:'South City College',w:24,d:18,h:5,floor:'fherring',wall:'#f6efe4',skirt:'#7a1f3d',ent:[12,1.7],build(I){
+  I.sign('South City College','#7a1f3d',5,12,3.9,17.95,Math.PI);I.windows&&I.windows([[23.95,9,4,-Math.PI/2]]);const wd=M('#8a5a3c'),blue=M('#2f6bff');
+  bx(I.st,3,1.1,.8,6,0,6,M('#7a1f3d'));I.sign('Admissions 🎓','#7a1f3d',2.4,6,2.2,6.45,0);I.spot(6,4.5,()=>[['Admissions desk: apply for college 🎓',()=>colMenu()]]);
+  bx(I.st,3,1.1,.8,18,0,6,blue);I.sign('Careers 💼','#2f6bff',2.2,18,2.2,6.45,0);I.spot(18,4.5,()=>[['Careers desk: find a job for a grown-up kid 💼',()=>careersMenu()]]);
+  for(let r=0;r<3;r++)for(let c=0;c<5;c++)bx(I.st,1.2,.75,.6,5+c*3.5,0,10+r*2.2,wd);bx(I.st,8,2.2,.1,12,1,16.9,M('#1f3b2c'));I.sign('Lecture hall','#1f3b2c',2.6,12,3.4,16.85,Math.PI);}});
+function colKids(){return kids().filter(k=>kStage(k)!=='baby'&&kYears(k)>=17);}
+function colMenu(){const L=colKids();if(!L.length){const nx=kids().filter(k=>kStage(k)!=='baby').sort((a,b)=>kYears(b)-kYears(a))[0];mpAsk(`🎓 <b>South City College</b><br><br>Kids can apply when they turn 17 and start college at 18. It takes ${COL_YRS} years.${nx?`<br><br>${esc(nx.name)} is ${kYears(nx)}, so that's in about ${Math.ceil((17-kYears(nx))*KYD)} days.`:''}`,[{t:'Okay',p:1}]);return;}
+  mpAsk('🎓 <b>Admissions</b><br>Who is this for?',L.map(k=>({t:`${k.name} (${kYears(k)})`,f:()=>colKid(k)})).concat([{t:'Cancel'}]));}
+function colKid(k){const U=k.uni=k.uni||{},y=kYears(k),sr=schoolRunsOf(k);
+  if(U.grad)return mpAsk(`🎓 ${esc(k.name)} already graduated from college! Go to the Careers desk to find ${k.g==='girl'?'her':'him'} a top job.`,[{t:'Okay',p:1}]);
+  if(inUni(k)){const left=Math.max(0,Math.ceil(U.start+COL_YRS*KYD-world.day));return mpAsk(`📚 ${esc(k.name)} is studying at college. About ${left} day${left===1?'':'s'} until graduation!${U.loan?`<br>Student loan: ${U.loan} coins to pay back.`:''}`,[{t:'Okay',p:1}]);}
+  if(!U.ok){if(U.noDay!=null&&world.day-U.noDay<KYD)return mpAsk(`😔 ${esc(k.name)}'s application wasn't accepted this time. You can apply again in ${Math.ceil(U.noDay+KYD-world.day)} day(s). Taking ${k.g==='girl'?'her':'him'} to school helps!`,[{t:'Okay',p:1}]);
+    return mpAsk(`📝 <b>Apply for college for ${esc(k.name)}?</b><br><br>The college looks at how much school ${esc(k.name)} went to (${sr} school day${sr===1?'':'s'} so far). Applying is free.`,[{t:'Send the application',p:1,f:()=>colApply(k)},{t:'Not now'}]);}
+  if(y<18)return mpAsk(`✅ ${esc(k.name)} is accepted! College starts when ${k.g==='girl'?'she':'he'} turns 18. Come back then to choose how to pay.${U.sch?'<br>🏅 Scholarship won!':''}`,[{t:'Okay',p:1}]);
+  colPay(k);}
+function colApply(k){const U=k.uni,sr=schoolRunsOf(k),p=Math.min(.95,.45+sr*.04);fade('The college is reading the application... 📨',()=>{if(Math.random()<p){U.ok=1;save();fLog(k.name,'I GOT INTO COLLEGE!!! 🎓🎉');
+    mpAsk(`🎉 <b>${esc(k.name)} got into South City College!</b><br><br>College costs ${COL_FEE} coins. ${esc(k.name)} can also try for a scholarship, which makes it free. Kids who went to school a lot have the best chance.`,[{t:'Try for a scholarship 🏅',p:1,f:()=>colSch(k)},{t:'Not now',f:()=>colKid(k)}]);}
+    else{U.noDay=world.day;save();fLog(k.name,'I didn\'t get into college 😢 I can try again next year.');mpAsk(`😔 ${esc(k.name)} didn't get in this time. Try again in a few days. More school days means a better chance!`,[{t:'Okay',p:1}]);}},1400);}
+function colSch(k){const U=k.uni;if(U.schTried){colKid(k);return;}U.schTried=1;const sr=schoolRunsOf(k),p=Math.min(.85,.1+sr*.03);
+  fade('Waiting to hear about the scholarship... 🏅',()=>{U.sch=Math.random()<p?1:0;save();if(U.sch)fLog(k.name,'I WON A SCHOLARSHIP!!! College is free! 🏅');
+    mpAsk(U.sch?`🏅 <b>${esc(k.name)} won a scholarship!</b> College is free.`:`No scholarship this time 😔 You can still pay, or ${esc(k.name)} can take a student loan.`,[{t:'Next',p:1,f:()=>colKid(k)}]);},1400);}
+function colPay(k){const U=k.uni,n=esc(k.name),him=k.g==='girl'?'her':'him';
+  const B=[];if(U.sch)B.push({t:'Use the scholarship (free) 🏅',p:1,f:()=>colStart(k,'sch')});
+  B.push({t:`I'll pay (${COL_FEE} coins) 💛`,p:!U.sch,f:()=>{if(world.coins<COL_FEE){toast(`You need ${COL_FEE} coins`);return;}world.coins-=COL_FEE;updHUD();colStart(k,'me');}});
+  B.push({t:'Student loan 🏦',f:()=>colStart(k,'loan')});B.push({t:'No college',f:()=>{fLog(k.name,'Okay, no college for me. I can still get a job! 💼');}});
+  mpAsk(`🎓 <b>How will ${n} pay for college?</b><br><br>🏅 <b>Scholarship</b>: free${U.sch?'':' (not won)'}<br>💛 <b>You pay</b>: ${COL_FEE} coins now<br>🏦 <b>Student loan</b>: free now, then ${n} pays back ${COL_FEE} coins from ${him==='her'?'her':'his'} job pay`,B.filter(b=>b));}
+function colStart(k,how){const U=k.uni;U.start=world.day;U.how=how;if(how==='loan')U.loan=COL_FEE;k.kjob=null;save();
+  fLog(k.name,how==='loan'?'I took a student loan. I\'ll pay it back when I get a job! Starting college! 📚':how==='sch'?'Starting college for free! 📚🏅':'Thank you for paying for college!!! I love you! 📚💛');
+  toast(`📚 ${k.name} starts college! ${k.g==='girl'?'She':'He'} goes on weekdays, 9am to 4pm, and graduates in ${COL_YRS} years (about ${Math.round(COL_YRS*KYD)} days)`,6000);}
+function careersMenu(){const L=kids().filter(k=>kYears(k)>=18&&!inUni(k));if(!L.length){mpAsk('💼 <b>Careers desk</b><br><br>Kids can get a job here once they are 18. The top jobs, like pilot, doctor and lawyer, need college first 🎓',[{t:'Okay',p:1}]);return;}
+  mpAsk('💼 <b>Careers desk</b><br>Who needs a job?',L.map(k=>({t:`${k.name}${k.kjob?' ('+kjOf(k)[1]+')':''}`,f:()=>jobsFor(k)})).concat([{t:'Cancel'}]));}
+function jobsFor(k){const deg=uniDone(k);const d=mpAsk(`💼 <b>Pick a job for ${esc(k.name)}</b>${deg?' 🎓':''}<br><small>${deg?'College graduate: every job is open!':'Jobs with 🎓 need college first'}</small>`,KJOBS.map(j=>({t:`${j[2]} ${j[1]} · ${j[3]}/day${j[4]&&!deg?' 🎓':''}`,f:()=>{if(j[4]&&!deg){toast(`${j[1]} needs college first 🎓 Apply at the Admissions desk`,4000);return;}k.kjob=j[0];save();fLog(k.name,`I got the job! I'm a ${j[1].toLowerCase()} now ${j[2]} I work weekdays, 9 to 5.`);toast(`${k.name} is now a ${j[1].toLowerCase()}! ${j[2]}`,4000);}})).concat([{t:'Cancel'}]));
+  d.style.top='8%';d.style.maxHeight='84vh';d.style.overflow='auto';}
+/* weekday routine for college students and workers */
+let colT=0;ANIMS.push(dt=>{if(!world||!world.babies||mode==='menu')return;colT-=dt;if(colT>0)return;colT=.5;const h=world.time*24,wk=wday()<5;
+  for(const k of world.babies){const R=KR.get(k);if(!R||R.stage==='baby')continue;const F=R.flags,key=world.day+':';
+    if(inUni(k)&&world.day>=k.uni.start+COL_YRS*KYD){k.uni.grad=1;save();toast(`🎓 ${k.name} GRADUATED from college! Go to the Careers desk to find ${k.g==='girl'?'her':'him'} a top job`,7000);fLog(k.name,'I GRADUATED!!! 🎓🎉 Thank you for everything! Now I can get a top job!');}
+    const what=inUni(k)?'college':k.kjob&&kYears(k)>=18?'work':null;if(!what)continue;
+    if(wk&&h>=8.3&&h<9.5&&R.st==='home'&&!F[key+'go']){F[key+'go']=1;R.st=what;R.ask=null;toast(what==='college'?`${k.name} heads off to college 📚`:`${k.name} heads off to work ${kjOf(k)[2]}`,3000);}
+    if(R.st==='college'&&h>=16&&!F[key+'back']){F[key+'back']=1;R.st='home';placeHome(R);toast(`${k.name} is home from college 📚`,3000);}
+    if(R.st==='work'&&h>=17&&!F[key+'back']){F[key+'back']=1;R.st='home';placeHome(R);const j=kjOf(k);let pay=j?j[3]:40,paid=0;const U=k.uni;if(U&&U.loan>0){paid=Math.min(U.loan,Math.round(pay*.3));U.loan-=paid;pay-=paid;}k.money=(k.money||0)+pay;save();
+      toast(`${k.name} is home from work and earned ${pay} coins 💰${paid?` (${paid} went to the student loan)`:''}`,4000);if(U&&U.how==='loan'&&U.loan===0&&paid){fLog(k.name,'I PAID OFF MY STUDENT LOAN!!! 🎉🏦');}}}});
+Object.assign(WHERE,{college:'At college 📚',work:'At work 💼'});
+{const kc=kidsCtx;kidsCtx=function(){const L=kc.apply(this,arguments);try{L.forEach(o=>{const k=kids().find(q=>q.name===o.name);if(!k)return;o.college=inUni(k)?'studying at college':uniDone(k)?'graduated from college':null;o.job=kjOf(k)?kjOf(k)[1]:null;o.student_loan_left=k.uni&&k.uni.loan||0;});}catch(e){}return L;};}
+
+/* ---------- health at zero: you faint and wake up in hospital ---------- */
+let fntT=0;ANIMS.push(dt=>{if(!world||mode!=='live')return;const nw=performance.now();if(nw<fntT)return;fntT=nw+1000;if((world.health??100)>0||world.fainting)return;
+  if(pl.flying||pl.skiing||pl.lift||pl.surf||(typeof GY!=='undefined'&&GY)||(typeof SG!=='undefined'&&SG))return;if(curInt&&curInt.id.startsWith('hosp'))return;
+  world.fainting=1;if(job)try{endJob();}catch(e){}if(pl.driving)try{exitVehicle();}catch(e){}say('I feel dizzy...');
+  setTimeout(()=>fade('You feel dizzy... and faint! 😵 Someone calls an ambulance 🚑',()=>{const bill=Math.min(world.coins,60);world.coins-=bill;world.health=45;world.hunger=Math.max(world.hunger||0,60);world.fainting=0;updHUD();save();
+    enterInt('hospital',{x:114,z:-307.8,y:0,yaw:0},{});setTimeout(()=>toast(`You woke up in hospital. The doctors gave you food and medicine${bill?` (${bill} coins)`:''}. Eat proper meals and keep your health up! 💚`,7000),900);},1800),1200);});
 /* ================= thumbnails ================= */
 let TR=null,tsc=null,tcam=null;const THUMB={};
 function thumb(id){if(THUMB[id])return THUMB[id];
