@@ -3934,13 +3934,13 @@ ANIMS.push((dt,t)=>{if(!world||!world.babies)return;const h=world.time*24,day=wo
     const F=R.flags,once=key=>{const kk=day+':'+key;if(F[kk])return false;F[kk]=1;return true;};
     /* daily schedule */
     if(h>=7&&h<7.2&&R.st==='bed'){R.st='home';placeHome(R);}
-    if(h>=8&&h<9&&(R.st==='home')&&kYears(k)<18&&once('askschool')){if(busKid(R)){kidToBus(R);}else{R.ask='school';kSay(R,st==='teen'?'Can you drive me to school? Or I can ride my scooter! It starts at 9 🏫':'Mum, can you take me to school? It starts at 9! 🏫',6000);}}
+    if(h>=8&&h<9&&(R.st==='home')&&kYears(k)<18&&wday()<5&&once('askschool')){if(busKid(R)){kidToBus(R);}else{R.ask='school';kSay(R,st==='teen'?'Can you drive me to school? Or I can ride my scooter! It starts at 9 🏫':'Mum, can you take me to school? It starts at 9! 🏫',6000);}}
     if(h>=9.5&&R.ask==='school'&&R.st==='home'&&once('missed')){R.ask=null;kSay(R,'Oh no, I missed school today 😢 Next time take me to school or daycare!',5000);}
     if(h>=15&&(R.st==='school')&&once('homeschool')){R.st='home';placeHome(R);toast(busKid(R)?`${k.name} caught the bus home from school 🚌`:`${k.name} walked home from school 🎒`,3500);}
     if(h>=17&&R.st==='daycare'&&once('homedaycare')){R.st='home';placeHome(R);toast(`Little Stars Daycare dropped ${k.name} home 🧸`,3500);}
     if(h>=15.6&&h<17&&R.st==='home'&&!R.ask&&Math.random()<dt*.01&&once('askout')){R.ask='out';R.dest=anyOf(['the beach 🏖️','the park 🌳','the skate park 🛹','a friend\'s house 🏡']);kSay(R,`Can I go to ${R.dest}?`,6000);}
     if(h>=18&&R.st==='out'&&once('backout')){R.st='home';placeHome(R);if(R.ride){scene.remove(R.ride);R.ride=null;}toast(`${k.name} is back from ${R.dest}! That was so fun!`,3500);}
-    if(h>=17.5&&h<20&&R.st==='home'&&once('hungry'))kSay(R,'I\'m hungry! What\'s for dinner? 🍝',4000);
+    if(h>=17.5&&h<20&&R.st==='home'&&world.hungryDay!==day&&once('hungry')&&(world.hungryDay=day))kSay(R,'I\'m hungry! What\'s for dinner? 🍝',4000);
     if((h>=20||h<6)&&(R.st==='home'||R.st==='follow')&&!(R.st==='follow'&&curInt===null&&false)){if(R.st!=='follow'){const b=k.bed&&ITM.get(k.bed);if(b){if(R.st==='home'&&!R.walk){const sp=seatPose(b);R.walk={x:sp.x,z:sp.z,y:sp.y,then:'bed',t:0};}}else if(once('nobed'))toast(`${k.name} needs a bed! Stand next to a bed and pick "Make this ${k.name}'s bed"`,6000);}}
     R.hunger=Math.max(0,R.hunger-dt*.04);
     /* behaviour */
@@ -4269,8 +4269,8 @@ function removeChar(i){ensureChars();if(world.chars.length<2)return;if(i===world
   for(const [k,O] of OTHERS)scene.remove(O.g);OTHERS.clear();world.chars.splice(i,1);if(world.active>i)world.active--;world.chars.forEach((c,k)=>c.slot=k);updOthers(true);save();if(panel==='players')renderPanel();toast(`${nm} has left this world 👋`,3000);}
 /* ================= Buses: city loop (yellow), Snow bus (blue), Lakeside bus (green) ================= */
 const BUS={wait:-1,ride:null,dest:-1,list:[],plan:-1,mapFrom:-1,routes:[]};
-const MAINP=[[-180,0],[180,0],[180,-300],[0,-300],[0,-405],[-272,-405],[-279,-404],[-284,-390],[-289,-380],[-294,-370],[-298,-359],[-301,-348],[-303,-337],[-305,-326],[-305,-315],[-304,-303],[-298,-294],[-286,-298],[-276,-299],[-273,-292],[-273,-248],[-268,-240],[-120,-240],[-120,120],[0,120],[0,180],[180,180],[180,240],[120,240],[120,300],[-180,300]];
-const BSTOPDEF=[['Maple Street and Farm',-180,25],['Town Centre',-31,0],['Job Centre',50,0],['The Beach',180,-50],['Hospital',125,-300],['South City School',0,-330],['Funland',-80,-405],['South City Airport',-250,-240],['Elm Street',-120,-150],['Sunny Street',-120,30],['Pharmacy and Wheels Car Yard',-31,120],['Town Park',0,150],['Cruise Terminal',180,230],['North City',140,240],['Hilltop Road',-60,300],['West Park Road',-180,200],['Snowy Peaks Lodge',-1086,-31.5],['Lakeside',-56,530]];
+const MAINP=[[-180,0],[180,0],[180,-300],[0,-300],[0,-405],[-272,-405],[-279,-404],[-284,-390],[-289,-380],[-294,-370],[-298,-359],[-301,-348],[-303,-337],[-305,-326],[-305,-315],[-304,-303],[-298,-294],[-286,-298],[-276,-299],[-273,-292],[-273,-248],[-268,-240],[-120,-240],[-120,120],[0,120],[0,180],[180,180],[180,240],[120,240],[120,300],[100,300],[100,428],[106,436],[100,442],[94,436],[100,428],[100,300],[-180,300]];
+const BSTOPDEF=[['Maple Street and Farm',-180,25],['Town Centre',-31,0],['Job Centre',50,0],['The Beach',180,-50],['Hospital',125,-300],['South City School',0,-330],['Funland',-80,-405],['South City Airport',-250,-240],['Elm Street',-120,-150],['Sunny Street',-120,30],['Pharmacy and Wheels Car Yard',-31,120],['Town Park',0,150],['Cruise Terminal',180,230],['North City',140,240],['Hilltop Road',-60,300],['West Park Road',-180,200],['Gymnastics and Aquarium',100,394],['Snowy Peaks Lodge',-1086,-31.5],['Lakeside',-56,530]];
 let BSTOPS=[];
 function mkRoute(id,name,col,pts){const R={id,name,col,pts,segs:[],L:0,stops:[]};let s=0;for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);if(l<.01)continue;const ux=dx/l,uz=dz/l;R.segs.push({a,b,l,s0:s,ux,uz,lx:uz,lz:-ux});s+=l;}R.L=s;return R;}
 function onRouteR(R,x,z,from){for(const S of R.segs){if(S.s0+S.l<(from||0))continue;const d=(x-S.a[0])*S.ux+(z-S.a[1])*S.uz;const px=S.a[0]+S.ux*d,pz=S.a[1]+S.uz*d;if(d>=0&&d<=S.l&&Math.hypot(px-x,pz-z)<3)return {S,d,s:S.s0+d};}return null;}
@@ -4301,11 +4301,14 @@ function buildBus(){if(window.ROADFN)ROADFN([[-276,-300],[-273,-292],[-273,-262]
   plan.forEach(([id,n])=>{const R=BUS.routes.find(r=>r.id===id);if(!R)return;for(let k=0;k<n;k++){num++;const lab=id==='snow'?'SNOW BUS ❄️':id==='lake'?'LAKESIDE BUS':'CITY BUS '+num;const B={route:R,s:R.L*k/n+(id==='city'?0:R.L*.37*(id==='lake'?1:2)),v:0,dwell:0,at:-1,yaw:0,y:0,num,g:busModel(num,R.col,lab)};B.s%=R.L;scene.add(B.g);BUS.list.push(B);}});
   BSTOPS.forEach((S,i)=>{const x=S.x+S.lx*6.8,z=S.z+S.lz*6.8,g=new THREE.Group();bx(g,3,.1,1.4,0,2.4,0,M('#1f5fa8'));[[-1.4,-.6],[1.4,-.6]].forEach(([a,b])=>bx(g,.1,2.4,.1,a,0,b,M('#c9ced6')));bx(g,3,1.6,.06,0,.6,-.66,MS('#bfe3f5',60));bx(g,2.4,.1,.5,0,.5,-.3,M('#8b5a3c'));
     g.position.set(x,groundAt(x,z,0)||0,z);g.rotation.y=S.yaw-Math.PI/2;scene.add(g);const sg=sign('🚌 '+S.n,'#1f5fa8',Math.min(4,1.4+S.n.length*.11),0,3,-.7,0);scene.remove(sg);g.add(sg);S.px=x;S.pz=z;
-    SPOTS.push({kind:'fn',x,z,y:0,r:3.5,acts:()=>{if(RIDE)return [];if(BUS.wait===i)return [['Stop waiting for the bus',()=>{BUS.wait=-1;BUS.plan=-1;toast('Okay, not waiting any more');}],['Show the bus route 🗺️',()=>{BUS.mapFrom=i;openPanel('bus');}]];return [[`Wait for the bus 🚌 (${busEta(i)})`,()=>waitBus(i)],['Show the bus route 🗺️',()=>{BUS.mapFrom=i;openPanel('bus');}]];}});});}
+    SPOTS.push({kind:'fn',x,z,y:0,r:3.5,acts:()=>{if(RIDE)return [];const O=BUS.offer;if(O&&O.i===i&&O.B.at===i&&O.B.dwell>0&&BUS.wait===i)return [[`Board the ${O.B.route.name} ${O.B.route.id==='snow'?'❄️':O.B.route.id==='lake'?'🌲':'🚌'}`,()=>{BUS.offer=null;boardBus(O.B,i);}],['Wait for the city bus 🚌',()=>{BUS.offer=null;O.B.dwell=Math.min(O.B.dwell,1);toast(`Okay, waiting for the city bus. It's ${busEta(i)} away`,4000);}]];if(BUS.wait===i)return [['Stop waiting for the bus',()=>{BUS.wait=-1;BUS.plan=-1;toast('Okay, not waiting any more');}],['Show the bus route 🗺️',()=>{BUS.mapFrom=i;openPanel('bus');}]];return [[`Wait for the bus 🚌 (${busEta(i)})`,()=>waitBus(i)],['Show the bus route 🗺️',()=>{BUS.mapFrom=i;openPanel('bus');}]];}});});}
 function etaFor(B,i){const st=B.route.stops.find(t=>t.i===i);if(!st)return 1e9;const R=B.route;let d=st.s-B.s;if(d<0)d+=R.L;return d/14+R.stops.filter(t=>{let e=t.s-B.s;if(e<0)e+=R.L;return e<d&&e>.1;}).length*5+(B.dwell>0?B.dwell:0);}
 function busOK(B,i){return serves(B,i)&&(BUS.plan<0||BUS.plan===i||serves(B,BUS.plan));}
 function busEta(i){const L=BUS.list.filter(B=>busOK(B,i));if(!L.length)return 'no bus goes there from here';const secs=Math.min(...L.map(B=>etaFor(B,i)));return secs<15?'almost here!':secs<60?'about '+Math.round(secs)+' seconds':'about '+Math.round(secs/60)+' min';}
-function waitBus(i){const B=BUS.list.find(B=>B.at===i&&B.dwell>0&&busOK(B,i));if(B){boardBus(B,i);return;}BUS.wait=i;toast(`Waiting at ${BSTOPS[i].n}. The next bus is ${busEta(i)} away 🚌`,4500);}
+/* the city bus is the normal bus. A Snow or Lakeside bus asks first, so you don't end up at the mountains by mistake */
+function autoBoard(B){return B.route.id==='city'||(BUS.plan>=0&&!BUS.routes[0].stops.some(t=>t.i===BUS.plan));}
+function offerBus(B,i){B.dwell=Math.max(B.dwell,14);BUS.offer={B,i};toast(`The ${B.route.name} is here! ${B.route.id==='snow'?'It goes up to Snowy Peaks ❄️':B.route.id==='lake'?'It goes out to Lakeside 🌲':''} Board it, or wait for the city bus`,6000);}
+function waitBus(i){const B=BUS.list.find(B=>B.at===i&&B.dwell>0&&busOK(B,i));if(B){if(autoBoard(B))boardBus(B,i);else{BUS.wait=i;offerBus(B,i);}return;}BUS.wait=i;toast(`Waiting at ${BSTOPS[i].n}. The next bus is ${busEta(i)} away 🚌`,4500);}
 function nextStopOf(B,from){const S=B.route.stops,k=S.findIndex(t=>t.i===from);return S[(k+1)%S.length].i;}
 function boardBus(B,from){BUS.wait=-1;BUS.dest=BUS.plan>=0&&BUS.plan!==from&&serves(B,BUS.plan)?BUS.plan:nextStopOf(B,from);BUS.plan=-1;BUS.ride=B;startRide({kind:'bus',intro:B.route.id==='snow'?'All aboard the Snow Bus! ❄️🚌':B.route.id==='lake'?'All aboard the Lakeside Bus! 🌲🚌':'Hop on! Beep beep 🚌',exitAt:[pl.x,pl.z,pl.yaw,0],
   init(){toast(`Getting off at ${BSTOPS[BUS.dest].n}. Tap 🚏 to change`,3500);},
@@ -4318,10 +4321,10 @@ ANIMS.push(dt=>{if(!world||!BUS.list.length)return;
     if(B.dwell>0){B.dwell-=dt;if(B.dwell<=0){B.at=-1;B.s+=.6;}}
     else{const nx=R.stops.find(t=>t.s>B.s)||R.stops[0];let d=nx.s-B.s;if(d<0)d+=R.L;
       const ahead=BUS.list.filter(o=>o!==B&&o.route===R).map(o=>{let g=o.s-B.s;if(g<0)g+=R.L;return g;}).reduce((a,b)=>Math.min(a,b),1e9);
-      const far=B.g.position.x<-340||B.g.position.z>330;let want=d<14?Math.max(3,d*1.2):far?30:13;if(ahead<25)want=Math.min(want,Math.max(0,(ahead-14)*.8));
+      const far=B.g.position.x<-340||B.g.position.z>460;let want=d<14?Math.max(3,d*1.2):far?30:13;if(ahead<25)want=Math.min(want,Math.max(0,(ahead-14)*.8));
       B.v+=(want-B.v)*Math.min(1,dt*1.5);const step=Math.min(Math.max(0,B.v)*dt,d);B.s+=step;if(B.s>=R.L)B.s-=R.L;
       if(d-step<.05){B.s=nx.s;B.at=nx.i;B.dwell=5;B.v=0;
-        if(BUS.wait===B.at&&!BUS.ride&&busOK(B,B.at)){const S=BSTOPS[B.at];if(Math.hypot(pl.x-S.px,pl.z-S.pz)<9&&!pl.driving&&!curInt)boardBus(B,B.at);else BUS.wait=-1;}}}
+        if(BUS.wait===B.at&&!BUS.ride&&busOK(B,B.at)){const S=BSTOPS[B.at];if(Math.hypot(pl.x-S.px,pl.z-S.pz)<9&&!pl.driving&&!curInt){if(autoBoard(B))boardBus(B,B.at);else offerBus(B,B.at);}else BUS.wait=-1;}}}
     const p=routeAt(R,B.s);let dy=p.yaw-B.yaw;while(dy>Math.PI)dy-=TAU;while(dy<-Math.PI)dy+=TAU;B.yaw+=dy*Math.min(1,dt*3);const gy=Math.max(0,groundAt(p.x,p.z,B.y+1.5)||0);B.y+=(gy-B.y)*Math.min(1,dt*6);B.g.position.set(p.x,B.y,p.z);B.g.rotation.y=B.yaw;B.g.visible=!curInt||BUS.ride===B;}
   if(BUS.wait>=0){const S=BSTOPS[BUS.wait];if(Math.hypot(pl.x-S.px,pl.z-S.pz)>12){BUS.wait=-1;toast('You walked away from the bus stop');}}});
 /* ---- bus route map: tap a stop dot to pick where you are going ---- */
@@ -4376,6 +4379,9 @@ ANIMS.push(()=>{const b=$('#bFChat');if(b&&world&&mode==='live')b.hidden=false;}
 /* ---- side entrance to the school, by the bus stop ---- */
 {const g=new THREE.Group();bx(g,.2,2.4,1.8,0,0,0,M('#1f5fa8'));bx(g,.25,.3,2.2,0,2.4,0,M('#ffffff'));g.position.set(-11.9,0,-342);scene.add(g);const sg=sign('School side door','#1f5fa8',2.4,-11.7,3.1,-342,Math.PI/2);
   SPOTS.push({kind:'fn',x:-10.2,z:-342,y:0,r:2.4,acts:()=>[['Go into South City School (side door) 🏫',()=>enterInt('school',{x:-9.6,z:-342,y:0,yaw:Math.PI/2})]]});}
+/* a bus waiting for your answer always gets the buttons, even at a stop next to a shop */
+{const _ca=computeActs;computeActs=function(){const A=_ca.apply(this,arguments);try{const O=BUS.offer;if(!O||RIDE||BUS.wait!==O.i||O.B.at!==O.i||O.B.dwell<=0)return A;const S=BSTOPS[O.i];if(Math.hypot(pl.x-S.px,pl.z-S.pz)>9)return A;
+  return [[`Board the ${O.B.route.name} ${O.B.route.id==='snow'?'❄️':O.B.route.id==='lake'?'🌲':'🚌'}`,()=>{BUS.offer=null;boardBus(O.B,O.i);}],['Wait for the city bus 🚌',()=>{BUS.offer=null;O.B.dwell=Math.min(O.B.dwell,1);toast(`Okay, waiting for the city bus. It's ${busEta(O.i)} away`,4000);}]];}catch(e){}return A;};}
 /* ================= Save job pay straight away ================= */
 {const _pt=payTask;payTask=function(){const r=_pt.apply(this,arguments);try{saveNow();}catch(e){}return r;};}
 setInterval(()=>{try{if(world&&mode==='live')saveNow();}catch(e){}},15000);
@@ -4961,7 +4967,7 @@ const MP={lots:new Map(),/* lotId -> {uid,pid,n,sign,uids:[]} */land:{},/* uid -
   pend:null,told:new Set(),/* my car ask */gifts:new Map(),seenAsk:new Set(),seenGift:new Set(store.get('lul6.giftsGot')||[])};
 const mpUid=()=>window.FBX&&FBX.uid;
 /* which version of the game this is, so friends can check they match */
-const LUL_VER='12 Dec 6:30pm';
+const LUL_VER='12 Dec 8pm';
 {const cn=document.getElementById('cloudNote');if(cn){const v=document.createElement('p');v.id='verNote';v.style.cssText='font-size:11px;opacity:.55;margin:4px 0 0;text-align:center';v.textContent=`Version ${LUL_VER} · ${window.LUL_WEB?'website':'Claude'}`;cn.after(v);}}
 NET.ext=NET.ext||{};
 
@@ -5192,6 +5198,7 @@ function simGame(k,players){const S=SPORT[k],D=spD(k),fin=isFinal(k);let us,them
 
 /* ================= the game itself ================= */
 let SG=null;
+function sportLeaveBtn(){let b=$('#sportLeave');if(!b){b=document.createElement('button');b.type='button';b.id='sportLeave';b.className='btn sm';b.style.cssText='position:fixed;top:108px;left:50%;transform:translateX(-50%);z-index:31';b.addEventListener('click',()=>{if(SG)endGame(true);});document.body.appendChild(b);}return b;}
 function sportHUD(){let d=$('#sportHUD');if(!d){d=document.createElement('div');d.id='sportHUD';d.style.cssText='position:fixed;top:54px;left:50%;transform:translateX(-50%);z-index:30;background:rgba(20,24,48,.85);color:#fff;border-radius:14px;padding:6px 14px;font:600 15px/1.3 inherit;text-align:center;pointer-events:none;white-space:nowrap';document.body.appendChild(d);}return d;}
 function mkPlayer(team,kit,kid){const look=Object.assign({},DEF_CHAR,{gender:Math.random()<.5?'girl':'boy',hair:anyOf(['messy','short','ponytail','bob','spiky']),hairC:anyOf(['#3b2618','#6b3e1f','#e8c06a','#1a1a1a','#a0522d']),skin:anyOf(SKINS)});
   const g=new THREE.Group(),m=buildChar(look,{id:'_sp'+team,top:{s:'tee',c:kit},bot:{s:'shorts',c:'#ffffff'},shoes:'#222222'});g.add(m.root);if(kid)g.scale.setScalar(.8);scene.add(g);return{g,m};}
@@ -5202,7 +5209,7 @@ function startGame(k,practice){if(SG)return;const S=SPORT[k],D=spD(k),fin=!pract
   SG={k,F,fin,practice,me,opp,us:'Curl Curl Crabs',score:[0,0],t:practice?1e9:S.len,ents:[],ball:{x:F.x,z:F.z,y:.22,vx:0,vz:0,vy:0,last:null},bm:ballMesh(S.ball),pause:1.5,hold:null,fly:null,kids:kidsIn,meGoals:0,pTry:0,pGoal:0,cheerT:0,prevX:pl.x,prevZ:pl.z};
   if(fin){pl.x=F.x-8;pl.z=F.z;pl.y=0;}else if(practice){pl.x=F.x+F.L-16;pl.z=F.z+2;}else if(Math.hypot(pl.x-F.x,pl.z-F.z)>F.L+15){pl.x=F.x-6;pl.z=F.z+F.W+2;}
   const mk=(team,role,kid)=>{const e={team,role,kid,x:F.x,z:F.z,cd:0,stun:0,spd:kid?4.3:5.3};if(kid){e.g=kid.g;e.m=kid.m;kid.st='sport';kid.sport=k;}else{const o=mkPlayer(team,team?'#e04e3a':'#4d96ff',false);e.g=o.g;e.m=o.m;}SG.ents.push(e);return e;};
-  if(practice){mk(1,'gk');}
+  if(practice){SG.ents.push({team:0,role:'me',me:true,x:pl.x,z:pl.z,cd:0,stun:0});if(k==='soccer')mk(1,'gk');}
   else{const n=S.team;if(me)SG.ents.push({team:0,role:'me',me:true,x:pl.x,z:pl.z,cd:0,stun:0});for(const R of kidsIn)mk(0,'fw',R);
     if(k==='soccer')mk(0,'gk');while(SG.ents.filter(e=>e.team===0).length<n)mk(0,'fw');if(k==='soccer')mk(1,'gk');while(SG.ents.filter(e=>e.team===1).length<n)mk(1,'fw');}
   SG.ents.filter(e=>e.team===0&&!e.me).forEach((e,i)=>e.n=i);SG.ents.filter(e=>e.team===1).forEach((e,i)=>e.n=i);
@@ -5224,15 +5231,15 @@ const goalX=t=>SG.F.x+(t?-1:1)*SG.F.L;/* where team t is attacking */
 /* ---- your buttons ---- */
 {const ca=computeActs;computeActs=function(){if(!SG){const A=ca.apply(this,arguments);try{const k='soccer',F=SPORT.soccer.fin;
     if(!pl.driving&&!curInt&&isFinal(k)&&gameOn(k)&&(spD(k).me||spD(k).kids.length)&&Math.hypot(pl.x-F.x,pl.z-(F.z+F.W+19))<22)A.unshift([spD(k).me?'Play the Soccer Grand Final 🏆':`Watch ${spD(k).kids.join(' and ')} in the Grand Final 🏆`,()=>startGame(k)]);}catch(e){}return A;}const A=[];if(pl.driving)return A;
-  if(SG.me&&SG.pause<=0){if(SG.k==='soccer'){A.push(['Kick ⚽',()=>meKick()]);const op=snatchTarget();if(op)A.unshift(['Snatch the ball! 🦶',()=>meSnatch(op)]);}
+  if(SG.me){if(SG.k==='soccer'){A.push(['Kick ⚽',()=>meKick()]);const op=SG.pause<=0&&snatchTarget();if(op)A.push(['Snatch the ball! 🦶',()=>meSnatch(op)]);}
     else{if(SG.hold&&SG.hold.me){A.push(['Shoot 🏀',()=>meShoot()]);A.push(['Pass ➡️',()=>mePass()]);}else{const op=snatchTarget();if(op)A.push(['Snatch the ball! 🖐️',()=>meSnatch(op)]);}}}
   if(!SG.me)A.push(['Cheer! 📣',()=>{if(SG.cheerT>0)return;SG.cheerT=4;for(const R of SG.kids){kSay(R,anyOf(['Thanks Mum! 😄','Go team!! 💪','Did you see that?! 🤩']));if(window.addLove)addLove(R,1);}toast('📣 Go Crabs!!',1500);}]);
-  A.push([SG.practice?'Stop practising':'Leave the game',()=>endGame(true)]);return A;};}
+  return A;};}
 addEventListener('keydown',e=>{if(!SG||e.target.tagName==='INPUT')return;if(e.key===' '&&SG.me&&SG.k==='soccer'){e.preventDefault();meKick();}});
 function snatchTarget(){const B=SG.ball;for(const e of SG.ents){if(e.team!==1||e.stun>0)continue;const near=Math.hypot(e.x-pl.x,e.z-pl.z)<2.3;if(!near)continue;if(SG.k==='bball'?SG.hold===e:Math.hypot(e.x-B.x,e.z-B.z)<1.3)return e;}return null;}
 function meSnatch(e){const me=SG.ents.find(x=>x.me);if(me.cd>0)return;me.cd=.8;if(Math.random()<.68){e.stun=1.6;if(SG.k==='bball'){SG.hold=me;}else{const B=SG.ball;B.x=pl.x+Math.sin(pl.yaw)*.6;B.z=pl.z+Math.cos(pl.yaw)*.6;B.vx=B.vz=0;B.last=me;}toast('Snatched it! 🙌',1200);}else toast('Missed! Try again 😅',1200);}
 function kickBall(fromX,fromZ,tx,tz,pow,loft,who){const B=SG.ball,dx=tx-fromX,dz=tz-fromZ,d=Math.hypot(dx,dz)||1;B.vx=dx/d*pow;B.vz=dz/d*pow;B.vy=loft;B.last=who;}
-function meKick(){const B=SG.ball,me=SG.ents.find(x=>x.me);if(!me||me.cd>0)return;const d=Math.hypot(B.x-pl.x,B.z-pl.z);if(d>1.9){toast('Get closer to the ball!',1000);return;}me.cd=.35;
+function meKick(){const B=SG.ball,me=SG.ents.find(x=>x.me);if(!me||me.cd>0)return;if(SG.pause>0){toast('Wait for kick-off!',900);return;}const d=Math.hypot(B.x-pl.x,B.z-pl.z);if(d>2.6){toast('Get closer to the ball!',1000);return;}me.cd=.35;
   const fx=Math.sin(pl.yaw),fz=Math.cos(pl.yaw),gx=goalX(0),toG=Math.atan2(gx-pl.x,SG.F.z-pl.z);let tx=B.x+fx*20,tz=B.z+fz*20;
   if(Math.abs(angDiff(pl.yaw,toG))<.7||Math.abs(gx-pl.x)<30){tx=gx+3;tz=SG.F.z+(Math.random()-.5)*(SG.F.G*1.6);}
   kickBall(B.x,B.z,tx,tz,18,2.2+Math.random()*1.6,me);SG.pTry++;}
@@ -5259,7 +5266,7 @@ ANIMS.push((dt,t)=>{if(!SG)return;if(!world||mode!=='live'){endGame(true);return
   if(SG.k==='bball'&&SG.hold){const[x,z]=epos(SG.hold),yw=SG.hold.me?pl.yaw:(SG.hold.yaw||0);B.x=x+Math.sin(yw)*.45+Math.cos(yw)*.25;B.z=z+Math.cos(yw)*.45-Math.sin(yw)*.25;B.y=.25+Math.abs(Math.sin(t*7))*.85;}
   SG.bm.position.set(B.x,B.y,B.z);
   const tl=Math.max(0,Math.ceil(SG.t)),mm=Math.floor(tl/60),ss=String(tl%60).padStart(2,'0');
-  sportHUD().hidden=false;sportHUD().innerHTML=SG.practice?`⚽ Practice · ${SG.pGoal} goals from ${SG.pTry} shots`:`${SG.fin?'🏆 GRAND FINAL<br>':''}${SG.us} <b>${SG.score[0]} - ${SG.score[1]}</b> ${SG.opp} · ${mm}:${ss}`;
+  {const lb=sportLeaveBtn();lb.hidden=false;const lt=SG.practice?'Stop practising':'Leave game';if(lb.textContent!==lt)lb.textContent=lt;}sportHUD().hidden=false;sportHUD().innerHTML=SG.practice?`⚽ Practice · ${SG.pGoal} goals from ${SG.pTry} shots`:`${SG.fin?'🏆 GRAND FINAL<br>':''}${SG.us} <b>${SG.score[0]} - ${SG.score[1]}</b> ${SG.opp} · ${mm}:${ss}`;
   if(!SG.practice&&SG.t<=0)endGame(false);});
 function moveTo(e,tx,tz,dt,spd){const dx=tx-e.x,dz=tz-e.z,d=Math.hypot(dx,dz);if(d<.15){e.moving=false;return d;}const s=Math.min(d,spd*dt);e.x+=dx/d*s;e.z+=dz/d*s;e.yaw=Math.atan2(dx,dz);e.moving=true;return d;}
 function soccerTick(dt,me,pvx,pvz){const B=SG.ball,F=SG.F;
@@ -5301,7 +5308,7 @@ function bballTick(dt,me){const B=SG.ball,F=SG.F;if(SG.pause>0)return;
     if(H){/* defend: mark the ball carrier or stand between my man and my hoop */const[mx,mz]=epos(H);const tx=mx+(ox-mx)*.15,tz=mz+(oz-mz)*.15;const marker=SG.ents.filter(x=>x.team===e.team&&!x.me).sort((a,b)=>Math.hypot(a.x-mx,a.z-mz)-Math.hypot(b.x-mx,b.z-mz))[0]===e;
       if(marker){moveTo(e,tx,tz,dt,spd);if(Math.hypot(e.x-mx,e.z-mz)<1.3&&e.cd<=0&&Math.random()<dt*(H.me?.45:.35)){e.cd=1.2;if(Math.random()<.5){SG.hold=e;if(H.me)toast(`${SG.opp} snatched it! 😮`,1000);}}}
       else moveTo(e,ox+(e.team?1:-1)*3,oz+((e.n%3)-1)*3,dt,spd*.8);}});}
-function endGame(quit){if(!SG)return;const g=SG;SG=null;scene.remove(g.bm);for(const e of g.ents){if(e.me)continue;if(e.kid){e.kid.g.scale.setScalar(1);e.kid.st='follow';}else scene.remove(e.g);}const h=$('#sportHUD');if(h)h.hidden=true;
+function endGame(quit){if(!SG)return;const g=SG;SG=null;scene.remove(g.bm);for(const e of g.ents){if(e.me)continue;if(e.kid){e.kid.g.scale.setScalar(1);e.kid.st='follow';}else scene.remove(e.g);}const h=$('#sportHUD');if(h)h.hidden=true;const lb=$('#sportLeave');if(lb)lb.hidden=true;
   if(g.fin){pl.x=g.F.x;pl.z=g.F.z+g.F.W+19;}
   if(g.practice){toast(`Practice done! You scored ${g.pGoal} from ${g.pTry} shots ⚽`,3000);return;}
   if(quit){toast('You left the game',2000);return;}
@@ -5514,16 +5521,16 @@ function colStart(k,how){const U=k.uni;U.start=world.day;U.how=how;if(how==='loa
   toast(`📚 ${k.name} starts college! ${k.g==='girl'?'She':'He'} goes on weekdays, 9am to 4pm, and graduates in ${COL_YRS} years (about ${Math.round(COL_YRS*KYD)} days)`,6000);}
 function careersMenu(){const L=kids().filter(k=>kYears(k)>=18&&!inUni(k));if(!L.length){mpAsk('💼 <b>Careers desk</b><br><br>Kids can get a job here once they are 18. The top jobs, like pilot, doctor and lawyer, need college first 🎓',[{t:'Okay',p:1}]);return;}
   mpAsk('💼 <b>Careers desk</b><br>Who needs a job?',L.map(k=>({t:`${k.name}${k.kjob?' ('+kjOf(k)[1]+')':''}`,f:()=>jobsFor(k)})).concat([{t:'Cancel'}]));}
-function jobsFor(k){const deg=uniDone(k);const d=mpAsk(`💼 <b>Pick a job for ${esc(k.name)}</b>${deg?' 🎓':''}<br><small>${deg?'College graduate: every job is open!':'Jobs with 🎓 need college first'}</small>`,KJOBS.map(j=>({t:`${j[2]} ${j[1]} · ${j[3]}/day${j[4]&&!deg?' 🎓':''}`,f:()=>{if(j[4]&&!deg){toast(`${j[1]} needs college first 🎓 Apply at the Admissions desk`,4000);return;}k.kjob=j[0];save();fLog(k.name,`I got the job! I'm a ${j[1].toLowerCase()} now ${j[2]} I work weekdays, 9 to 5.`);toast(`${k.name} is now a ${j[1].toLowerCase()}! ${j[2]}`,4000);}})).concat([{t:'Cancel'}]));
+function jobsFor(k){const deg=uniDone(k);const d=mpAsk(`💼 <b>Pick a job for ${esc(k.name)}</b>${deg?' 🎓':''}<br><small>${deg?'College graduate: every job is open!':'Jobs with 🎓 need college first'}</small>`,KJOBS.map(j=>({t:`${j[2]} ${j[1]} · ${j[3]}/day${typeof KWEEKEND!=='undefined'&&KWEEKEND.includes(j[0])?' · 7 days':''}${j[4]&&!deg?' 🎓':''}`,f:()=>{if(j[4]&&!deg){toast(`${j[1]} needs college first 🎓 Apply at the Admissions desk`,4000);return;}k.kjob=j[0];save();fLog(k.name,`I got the job! I'm a ${j[1].toLowerCase()} now ${j[2]} ${typeof KWEEKEND!=='undefined'&&KWEEKEND.includes(j[0])?'I work every day, even weekends!':'I work weekdays, 9 to 5.'}`);toast(`${k.name} is now a ${j[1].toLowerCase()}! ${j[2]}`,4000);}})).concat([{t:'Cancel'}]));
   d.style.top='8%';d.style.maxHeight='84vh';d.style.overflow='auto';}
 /* weekday routine for college students and workers */
-let colT=0;ANIMS.push(dt=>{if(!world||!world.babies||mode==='menu')return;colT-=dt;if(colT>0)return;colT=.5;const h=world.time*24,wk=wday()<5;
+let colT=0;ANIMS.push(dt=>{if(!world||!world.babies||mode==='menu')return;colT-=dt;if(colT>0)return;colT=.5;const h=world.time*24,wk0=wday()<5;
   for(const k of world.babies){const R=KR.get(k);if(!R||R.stage==='baby')continue;const F=R.flags,key=world.day+':';
     if(inUni(k)&&world.day>=k.uni.start+COL_YRS*KYD){k.uni.grad=1;save();toast(`🎓 ${k.name} GRADUATED from college! Go to the Careers desk to find ${k.g==='girl'?'her':'him'} a top job`,7000);fLog(k.name,'I GRADUATED!!! 🎓🎉 Thank you for everything! Now I can get a top job!');}
-    const what=inUni(k)?'college':k.kjob&&kYears(k)>=18?'work':null;if(!what)continue;
-    if(wk&&h>=8.3&&h<9.5&&R.st==='home'&&!F[key+'go']){F[key+'go']=1;R.st=what;R.ask=null;toast(what==='college'?`${k.name} heads off to college 📚`:`${k.name} heads off to work ${kjOf(k)[2]}`,3000);}
-    if(R.st==='college'&&h>=16&&!F[key+'back']){F[key+'back']=1;R.st='home';placeHome(R);toast(`${k.name} is home from college 📚`,3000);}
-    if(R.st==='work'&&h>=17&&!F[key+'back']){F[key+'back']=1;R.st='home';placeHome(R);const j=kjOf(k);let pay=j?j[3]:40,paid=0;const U=k.uni;if(U&&U.loan>0){paid=Math.min(U.loan,Math.round(pay*.3));U.loan-=paid;pay-=paid;}k.money=(k.money||0)+pay;save();
+    const what=inUni(k)?'college':k.kjob&&kYears(k)>=18?'work':null;if(!what)continue;const wk=wk0||(what==='work'&&KWEEKEND.includes(k.kjob));
+    if(wk&&h>=8.3&&h<9.5&&(R.st==='home'||R.st==='own')&&!F[key+'go']){F[key+'go']=1;R.st=what;R.ask=null;toast(what==='college'?`${k.name} heads off to college 📚`:`${k.name} heads off to work ${kjOf(k)[2]}`,3000);}
+    if(R.st==='college'&&h>=16&&!F[key+'back']){F[key+'back']=1;R.st=k.lives?'own':'home';placeHome(R);toast(`${k.name} is home from college 📚`,3000);}
+    if(R.st==='work'&&h>=17&&!F[key+'back']){F[key+'back']=1;R.st=k.lives?'own':'home';placeHome(R);const j=kjOf(k);let pay=j?j[3]:40,paid=0;const U=k.uni;if(U&&U.loan>0){paid=Math.min(U.loan,Math.round(pay*.3));U.loan-=paid;pay-=paid;}k.money=(k.money||0)+pay;save();
       toast(`${k.name} is home from work and earned ${pay} coins 💰${paid?` (${paid} went to the student loan)`:''}`,4000);if(U&&U.how==='loan'&&U.loan===0&&paid){fLog(k.name,'I PAID OFF MY STUDENT LOAN!!! 🎉🏦');}}}});
 Object.assign(WHERE,{college:'At college 📚',work:'At work 💼'});
 {const kc=kidsCtx;kidsCtx=function(){const L=kc.apply(this,arguments);try{L.forEach(o=>{const k=kids().find(q=>q.name===o.name);if(!k)return;o.college=inUni(k)?'studying at college':uniDone(k)?'graduated from college':null;o.job=kjOf(k)?kjOf(k)[1]:null;o.student_loan_left=k.uni&&k.uni.loan||0;});}catch(e){}return L;};}
@@ -5534,6 +5541,99 @@ let fntT=0;ANIMS.push(dt=>{if(!world||mode!=='live')return;const nw=performance.
   world.fainting=1;if(job)try{endJob();}catch(e){}if(pl.driving)try{exitVehicle();}catch(e){}say('I feel dizzy...');
   setTimeout(()=>fade('You feel dizzy... and faint! 😵 Someone calls an ambulance 🚑',()=>{const bill=Math.min(world.coins,60);world.coins-=bill;world.health=45;world.hunger=Math.max(world.hunger||0,60);world.fainting=0;updHUD();save();
     enterInt('hospital',{x:114,z:-307.8,y:0,yaw:0},{});setTimeout(()=>toast(`You woke up in hospital. The doctors gave you food and medicine${bill?` (${bill} coins)`:''}. Eat proper meals and keep your health up! 💚`,7000),900);},1800),1200);});
+/* ================= Grown-up kids: stay home, move into one of your other houses (you can charge rent), or buy their own place ================= */
+const OWN_APT=600;/* what their own apartment costs */
+const otherHomes=()=>PLOTS.filter(p=>world.plots&&world.plots[p.id]&&p.id!==world.home&&!p.display&&!kids().some(k=>k.lives===p.id));
+const livesOut=k=>!!k.lives;
+const plotOf=id=>PLOTS.find(p=>p.id===id);
+const homeWord=k=>k.lives==='own'?'their own apartment 🏢':plotOf(k.lives)?plotOf(k.lives).n+' 🏡':'home';
+/* where they live */
+{const _ph=placeHome;placeHome=function(R){const k=R.k;if(k&&k.lives){const P=plotOf(k.lives);if(k.lives!=='own'&&P&&!P.apt){R.x=P.x0+(P.w||10)/2;R.z=P.z0+(P.d||10)/2;R.y=0;R.tx=null;return;}R.x=R.x||0;R.z=R.z||0;R.tx=null;return;}return _ph.apply(this,arguments);};}
+Object.assign(WHERE,{own:'At their own place 🏡'});
+/* moved-out kids hang around their own house, and go to work or college from there */
+ANIMS.push((dt,t)=>{if(!world||!world.babies)return;for(const k of world.babies){if(!k.lives)continue;const R=KR.get(k);if(!R||!R.m)continue;
+  if(R.st==='home'||R.st==='bed'||R.st==='eat'||R.st==='toilet'){R.st='own';placeHome(R);}
+  if(R.st!=='own')continue;const P=plotOf(k.lives),vis=k.lives!=='own'&&P&&!P.apt&&!curInt;R.g.visible=!!vis;if(!vis)continue;
+  if(R.tx==null||Math.hypot(R.tx-R.x,R.tz-R.z)<.3){if((R.wait-=dt)>0){animChar(R.m,'idle',t,1);continue;}R.wait=2+Math.random()*4;R.tx=P.x0+1.5+Math.random()*Math.max(1,(P.w||10)-3);R.tz=P.z0+1.5+Math.random()*Math.max(1,(P.d||10)-3);}
+  const dx=R.tx-R.x,dz=R.tz-R.z,d=Math.hypot(dx,dz);R.x+=dx/d*Math.min(d,1.6*dt);R.z+=dz/d*Math.min(d,1.6*dt);R.g.rotation.y=Math.atan2(dx,dz);R.g.position.set(R.x,R.y,R.z);animChar(R.m,'walk',t*1.4,1);}});
+/* rent, saving up, and asking to move into your spare house */
+let moT=0;ANIMS.push(dt=>{if(!world||!world.babies||mode==='menu')return;const nw=performance.now();if(nw<moT)return;moT=nw+1500;const h=world.time*24;
+  for(const k of world.babies){if(kYears(k)<18)continue;
+    if(k.lives&&k.lives!=='own'&&k.rent>0&&h>=18&&k.rentDay!==world.day){k.rentDay=world.day;const pay=Math.min(k.money||0,k.rent);if(pay>0){k.money-=pay;world.coins+=pay;updHUD();toast(`${k.name} paid you ${pay} coins rent 🏡`,3500);}else fLog(k.name,'Sorry, I don\'t have enough money for rent today 😬 I\'ll pay when I get a job!');save();}
+    if(k.saving&&!k.lives&&(k.money||0)>=OWN_APT){k.money-=OWN_APT;k.saving=0;k.lives='own';k.rent=0;const R=KR.get(k);if(R){R.st='own';R.g.visible=false;}save();fLog(k.name,'I saved up and bought my own apartment!!! 🏢🔑 Come visit me! Love you ❤️');toast(`🏢 ${k.name} bought their own apartment and moved out!`,6000);}
+    if(!k.lives&&!k.askedHouse&&k.kjob&&otherHomes().length&&h>=17.5&&Math.random()<.2){k.askedHouse=1;const P=otherHomes()[0];fLog(k.name,`Mum, can I live in your house at ${P.n}? I can pay rent! 🏡 (Open the Family panel to say yes)`);save();}}});
+function moveMenu(k){const n=esc(k.name),y=kYears(k);if(y<18){mpAsk(`${n} is only ${y}. Kids can move out when they're 18.`,[{t:'Okay',p:1}]);return;}
+  const B=[];if(k.lives)B.push({t:'Move back home 🏠',f:()=>kidMoveTo(k,null,0)});
+  for(const P of otherHomes())B.push({t:`Live in ${P.n} 🏡`,f:()=>rentMenu(k,P)});
+  if(k.lives!=='own')B.push({t:`Buy their own apartment 🏢`,f:()=>{if((k.money||0)>=OWN_APT){k.money-=OWN_APT;kidMoveTo(k,'own',0);}else{k.saving=1;save();mpAsk(`${n} has ${k.money||0} coins and an apartment costs ${OWN_APT}. ${n} will save up from ${k.g==='girl'?'her':'his'} job and move out when there's enough.${k.kjob?'':`<br><br>${n} needs a job first! Find one at the Careers desk at South City College 💼`}`,[{t:'Okay',p:1}]);fLog(k.name,k.kjob?'Okay! I\'m saving up for my own place 💰🏢':'I need to get a job first so I can save up 😅');}}});
+  if(!k.lives)B.push({t:'Stay at home 💛',f:()=>{k.saving=0;save();fLog(k.name,'Yay, I get to stay home! Thanks Mum 💛');}});
+  B.push({t:'Cancel'});
+  const d=mpAsk(`🏡 <b>Where should ${n} live?</b><br><small>${n} lives at ${homeWord(k)} · ${k.money||0} coins${k.kjob?' · has a job':' · no job yet'}</small>`,B);d.style.top='10%';}
+function rentMenu(k,P){mpAsk(`🏡 <b>${esc(k.name)} moves into ${esc(P.n)}</b><br>How much rent should ${esc(k.name)} pay you each day?`,[0,20,50,100].map(r=>({t:r?`${r} coins a day`:'Free',p:!r,f:()=>kidMoveTo(k,P.id,r)})).concat([{t:'Cancel'}]));}
+function kidMoveTo(k,where,rent){const R=KR.get(k);k.lives=where||null;k.rent=rent||0;k.saving=0;save();
+  if(!where){if(R){R.st='home';placeHome(R);}fLog(k.name,'I\'m moving back home! 🏠 Missed you!');toast(`${k.name} moved back home 🏠`,3500);return;}
+  if(R){R.st='own';R.tx=null;placeHome(R);}
+  if(where==='own'){fLog(k.name,'I bought my own apartment!!! 🏢🔑 Thanks for everything, Mum ❤️');toast(`🏢 ${k.name} moved into their own apartment!`,5000);}
+  else{const P=plotOf(where);fLog(k.name,`Moving into ${P.n}! ${rent?`I'll pay you ${rent} coins a day rent.`:'Thank you for letting me live there for free!!'} 🏡🔑`);toast(`🏡 ${k.name} moved into ${P.n}${rent?` · ${rent} coins a day rent`:''}`,5000);}}
+/* buttons in the Family panel */
+{const rp=renderPanel;renderPanel=function(){const r=rp.apply(this,arguments);if(panel==='family'&&world){const L=kids().filter(k=>kYears(k)>=18);const B=$('#panB');if(B&&L.length){const d=document.createElement('div');d.style.cssText='margin-top:12px;padding:10px 12px;border-radius:14px;background:#f2f6ff';
+  d.innerHTML=`<b style="font-size:14px">Grown-ups 🏡</b>`+L.map((k,i)=>`<div style="display:flex;align-items:center;gap:8px;margin-top:8px"><span style="flex:1;font-size:13px"><b>${esc(k.name)}</b> · lives at ${homeWord(k)}${k.rent?` · pays ${k.rent}/day`:''}</span><button type="button" class="btn sm" data-moveout="${i}">Where they live</button></div>`).join('');
+  d.addEventListener('click',e=>{const b=e.target.closest('[data-moveout]');if(b)moveMenu(L[+b.dataset.moveout]);});B.appendChild(d);}}return r;};}
+/* moved-out kids don't get sent to bed at your house or come for dinner */
+{const _cb=canBring;canBring=function(R){if(R&&R.k&&R.k.lives&&R.st==='own')return false;return _cb.apply(this,arguments);};}
+/* ================= Weekends, sleepovers, one hungry kid a day, and answering kids by typing yes or no in family chat ================= */
+const isWeekend=()=>wday()>=5;
+/* office jobs get the weekend off. Hospitals, planes, police, shops and cafés keep going */
+const weekdayJob=j=>!!(JOBS[j]&&(JOBS[j].office||['agent','librarian','sales','banker','assistant','manager','ceo'].includes(j)));
+{const sj=startJob;startJob=function(id){if(isWeekend()&&weekdayJob(id)){toast(`It's ${WDL[wday()]}! The office is closed on weekends. Enjoy your days off 🎉`,4000);return;}return sj.apply(this,arguments);};}
+{const um=updMeeting;updMeeting=function(){if(world&&isWeekend())return;return um.apply(this,arguments);};}
+const KWEEKEND=['nurse','doctor','police','pilot','vet','waiter','barista','farm'];/* grown-up kids' jobs that also work weekends */
+/* kids: no school on weekends */
+{const fs=fSend;fSend=function(kind,text){if(kind==='school'&&world&&isWeekend()){fLog('me',text);setTimeout(()=>{const R=bigKids().find(R=>kYears(R.k)<18);fLog(R?R.k.name:'Family',`It's ${WDL[wday()]}! There's no school on weekends 😄🎉`);},600);return;}return fs.apply(this,arguments);};}
+
+/* ---------- every question your kids ask also goes into family chat ---------- */
+const ASKQ={out:R=>`Can I go to ${R.dest}? 🙏`,school:R=>`Can you take me to school? It starts at 9 🏫`,sleep:R=>`Can ${R.friend} sleep over tonight? Pleeeease? 🛌✨`};
+ANIMS.push(()=>{if(!world||!world.babies)return;for(const R of KR.values()){const key=R.ask?R.ask+'|'+(R.dest||R.friend||'')+'|'+world.day:'';if(key===(R.askPosted||''))continue;R.askPosted=key;if(R.ask&&ASKQ[R.ask])fLog(R.k.name,ASKQ[R.ask](R)+' (say yes or no)');}});
+
+/* ---------- typing yes / no in family chat answers them, no AI needed ---------- */
+const YES=/^(yes|yeah|yea|yep|yup|ya|yas+|ye+s+|sure|ok|okay|okey|k|of course|ofc|fine|go ahead|go for it|alright|all right|absolutely|definitely|why not)\b/i,NO=/^(no|nope|nah|not now|not today|maybe later|no way|sorry no)\b/i;
+function pendingAsks(){const L=[];for(const R of KR.values())if(R.ask&&ASKQ[R.ask]&&R.stage!=='baby')L.push({R,kind:R.ask});
+  (world.fchat||[]).forEach((m,i)=>{if(m.ask&&!m.ask.done&&world.day-(m.d||world.day)<=1)L.push({msg:m,i,kind:'money',R:findKid(m.ask.kid)});});return L;}
+function answerAsk(a,yes){const R=a.R,k=R&&R.k,n=k?k.name:'';
+  if(a.kind==='money'){const m=a.msg;if(yes){if(world.coins<m.ask.amt){fLog('Family',`You need ${m.ask.amt} coins for that`);return;}m.ask.done=`You gave ${m.ask.amt} coins`;giveMoney(m.ask.kid,m.ask.amt);}else{m.ask.done='You said not now';setTimeout(()=>fLog(m.ask.kid,'Okay... maybe later then 🙂'),600);}return;}
+  if(!yes){R.ask=null;if(a.kind==='sleep')R.friend=null;setTimeout(()=>fLog(n,anyOf(['Aww okay 😔','Fine... 😕','Okay, maybe next time!'])),600);return;}
+  if(a.kind==='out'){if(R.st!=='home'){setTimeout(()=>fLog(n,'I\'m not home right now!'),600);R.ask=null;return;}const d=R.dest;kidDepart(R,d,anyOf(R.stage==='teen'?['scooter','bike','hover','moto']:['scooter','bike','hover']));setTimeout(()=>fLog(n,`YAY! Thank you!! Going to ${d} now. Back by 6! 🎉`),600);return;}
+  if(a.kind==='school'){const h=world.time*24;if(R.st!=='home'||h>=9.5){R.ask=null;return;}if(typeof busKid==='function'&&busKid(R)){kidToBus(R,true);setTimeout(()=>fLog(n,'Okay! Walking to the bus stop 🚌'),600);}else{R.ask=null;R.st='school';setTimeout(()=>fLog(n,R.stage==='teen'?'Okay! Riding my scooter to school 🛴':'Okay! Walking to school with my friends 🎒'),600);}world.stats.schoolRuns=(world.stats.schoolRuns||0)+1;k.sruns=schoolRunsOf(k)+1;return;}
+  if(a.kind==='sleep'){sleepYes(R);}}
+{const fs=fSend;fSend=function(kind,text){if(kind==='text'&&world){const t=String(text).trim(),y=YES.test(t),no=!y&&NO.test(t);if(y||no){let L=pendingAsks();const named=L.filter(a=>a.R&&t.toLowerCase().includes(a.R.k.name.toLowerCase()));if(named.length)L=named;
+    if(L.length){fLog('me',text);for(const a of L)answerAsk(a,y);save();if(panel==='fchat')renderPanel();return;}}}return fs.apply(this,arguments);};}
+
+/* ---------- sleepovers: a real friend comes over, stays the night, goes home in the morning ---------- */
+const FRIENDS={girl:['Mia','Ruby','Zoe','Ivy','Chloe','Ava','Harper','Willow'],boy:['Leo','Noah','Ollie','Jack','Max','Archie','Hudson','Kai']};
+let SLP=null;/* {R,g,m} the friend's body */
+function sleepYes(R){const k=R.k,f=R.friend;R.ask=null;world.sleep={kid:k.name,friend:f,g:k.g,day:world.day,seed:(f||'x').length*97+world.day};save();
+  const h=world.time*24;setTimeout(()=>fLog(k.name,`OMG THANK YOU!!! ${f} is coming over ${h<18?'at 6pm':'now'}! 🛌🍿`),600);if(!curInt)toast(`🛌 Sleepover! ${f} is coming over to stay the night with ${k.name}`,4500);}
+function slFriendModel(){const S=world.sleep;const R=[...KR.values()].find(R=>R.k.name===S.kid);if(!R||!R.m)return null;
+  const ch=Object.assign(npcChar(S.seed),{gender:S.g,hair:(S.g==='girl'?KHAIR_G:KHAIR_B)[S.seed%(S.g==='girl'?KHAIR_G:KHAIR_B).length]});const m=buildChar(ch,outfitOf(anyOf(['track','summer','hoodie','basic'])));m.root.scale.setScalar(R.m.root.scale.x);const g=new THREE.Group();g.add(m.root);scene.add(g);
+  const bag=new THREE.Group();bx(bag,.9,.15,2,0,0,0,M(anyOf(['#ff5d8f','#4d96ff','#8a5cff','#22b573'])));bx(bag,.5,.12,.35,0,.15,.7,M('#ffffff'));bag.visible=false;scene.add(bag);return {R,g,m,bag,x:R.x+1,z:R.z};}
+function slEnd(msg){if(SLP){scene.remove(SLP.g);scene.remove(SLP.bag);SLP=null;}if(msg)toast(msg,4500);world.sleep=null;save();}
+ANIMS.push((dt,t)=>{if(!world)return;const S=world.sleep;if(!S){if(SLP)slEnd();return;}const h=world.time*24;
+  if(world.day>S.day+1||(world.day===S.day+1&&h>=9.5)){const f=S.friend,k=S.kid;slEnd(`${f}'s mum picked ${f} up. Best sleepover ever, says ${k}! 🚗💛`);fLog(k,`That was the BEST sleepover!!! Thank you Mum! 🥰`);return;}
+  const here=world.day>S.day||h>=18;if(!here)return;
+  if(!SLP){SLP=slFriendModel();if(!SLP)return;if(!S.told){S.told=1;fLog(S.kid,`${S.friend} is here!!! 🎉`);}}
+  const R=SLP.R,vis=R.g.visible&&R.st!=='follow';SLP.g.visible=vis;SLP.bag.visible=vis&&R.st==='bed';if(!vis)return;
+  if(R.st==='bed'){const a=R.g.rotation.y;const bd=R.k.bed&&ITM.get(R.k.bed);SLP.bag.position.set(R.x+Math.cos(a)*1.4,bd?bd.y:0,R.z-Math.sin(a)*1.4);SLP.bag.rotation.y=a;SLP.g.position.set(SLP.bag.position.x,SLP.bag.position.y+.2,SLP.bag.position.z);SLP.g.rotation.y=a;animChar(SLP.m,'lie',t,1);return;}
+  const tx=R.x+Math.cos(R.g.rotation.y)*.9,tz=R.z-Math.sin(R.g.rotation.y)*.9,dx=tx-SLP.x,dz=tz-SLP.z,d=Math.hypot(dx,dz);
+  if(d>6){SLP.x=tx;SLP.z=tz;}else if(d>.25){SLP.x+=dx/d*Math.min(d,3*dt);SLP.z+=dz/d*Math.min(d,3*dt);SLP.g.rotation.y=Math.atan2(dx,dz);}else SLP.g.rotation.y=R.g.rotation.y;
+  SLP.g.position.set(SLP.x,R.y||0,SLP.z);animChar(SLP.m,d>.25?'walk':'idle',t*1.5,1);});
+/* asking for a sleepover: Friday and Saturday afternoons, one kid at a time */
+let slAskT=0;ANIMS.push(dt=>{if(!world||!world.babies||mode==='menu')return;const nw=performance.now();if(nw<slAskT)return;slAskT=nw+2000;const h=world.time*24,wd=wday();
+  if(world.sleep||!(wd===4||wd===5)||h<15.5||h>18.5)return;const F=world.flags||(world.flags={});if(F.slAsk===world.day)return;
+  const L=[...KR.values()].filter(R=>R.m&&R.stage!=='baby'&&R.st==='home'&&!R.ask&&kYears(R.k)>=5&&kYears(R.k)<18);if(!L.length||Math.random()>.35)return;
+  F.slAsk=world.day;const R=anyOf(L);R.friend=anyOf(FRIENDS[R.k.g==='girl'?'girl':'boy']);R.ask='sleep';kSay(R,`Can ${R.friend} sleep over tonight? Pleeease? 🛌`,6000);});
+/* yes / no buttons when you're standing next to them */
+{const _ca=computeActs;computeActs=function(){const A=_ca.apply(this,arguments);try{if(!world||pl.driving)return A;for(const R of KR.values()){if(R.ask!=='sleep'||!R.g.visible)continue;if(Math.hypot(R.x-pl.x,R.z-pl.z)>3)continue;
+  return [[`Yes, ${R.friend} can sleep over 🛌`,()=>sleepYes(R)],['No sleepover tonight',()=>{R.ask=null;R.friend=null;kSay(R,'Aww okay 😔');}]].concat(A);}}catch(e){}return A;};}
 /* ================= thumbnails ================= */
 let TR=null,tsc=null,tcam=null;const THUMB={};
 function thumb(id){if(THUMB[id])return THUMB[id];
