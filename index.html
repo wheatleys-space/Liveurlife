@@ -1040,8 +1040,8 @@ function buildWorld(){
     road(ringCtrl,8,2,160,true);
     road([[-80,452],[-80,470],[-79,495],[-80,LAKE.z-RZ2+1]],9,2,30);
     road([[LAKE.x+RX2-1,LAKE.z],[-12,548],[4,532],[9.5,516]],8,2,40);LKPARK.push([2,493,17,519]);
-    road([[LAKE.x-RX2+1,LAKE.z],[-150,556],[-166,553],[-174,550]],8,2,30);
-    road([[LAKE.x,LAKE.z+RZ2-1],[-72,602],[-66,611]],8,2,16);buildAirRoads(road);buildNorth(road);buildSouth(road);buildCamp(road);
+    road([[LAKE.x-RX2+1,LAKE.z],[-150,556],[-164,553],[-171,551]],8,2,30);
+    road([[LAKE.x,LAKE.z+RZ2-1],[-74,602],[-70,611]],8,2,16);buildAirRoads(road);buildNorth(road);buildSouth(road);buildCamp(road);
     sign('Lakeside','#1a7a3e',4,-89,3.2,466,0);cy(scene,.1,3,-89,0,466.2,WOOD());
     bx(scene,3,.15,16,LAKE.x,0,LAKE.z-LAKE.rz+6,WOOD());
     for(let i=0;i<16;i++){const a=i/16*TAU+.2;const cx=LAKE.x+Math.cos(a)*(LAKE.rx+26),cz=LAKE.z+Math.sin(a)*(LAKE.rz+24);if(cz<LAKEAREA.z0+6||cz>LAKEAREA.z1-12||cx<LAKEAREA.x0+6||cx>LAKEAREA.x1-12)continue;if(nearHwy(cx+4.5,cz+4,10)||nearHwy(cx,cz,6)||nearHwy(cx+9,cz+8,6))continue;
@@ -3084,7 +3084,7 @@ function hillH(x,z){if(z<766||x<-10||x>160)return 0;if(x>=48&&x<=92&&z>=770&&z<=
 Object.assign(STANDS,{camp:{t:'Campfire cooking',sub:'Cook something yummy on the fire!',items:[['Toasted marshmallows',3,5,'🍡'],['Sausages in bread',6,16,'🌭'],['Foil baked potato',4,12,'🥔'],['Damper on a stick',3,10,'🥖'],['Billy tea or hot chocolate',3,4,'☕']]}});
 const TRAIL=[[-50,694],[-30,700],[-12,722],[-2,758],[12,795],[30,806],[52,806],[70,806],[88,806],[110,808],[128,800],[146,780],[150,752],[132,728],[100,722],[72,722],[44,720],[20,708],[-6,700],[-32,690]];
 function buildCamp(road){EXTRA_OK.push([-75,640,175,828]);
-  road([[-66,611],[-65,630],[-55,650],[-46,662]],8,2,10);
+  road([[-70,611],[-69,630],[-57,650],[-46,662]],8,2,10);
   const g=new THREE.Group(),wd=WOOD(),rock=M('#8f8a82');
   flat(22,14,-46,670,texMat(TEX.asphalt,3,2),.03);
   /* ranger hut + bikes */
@@ -3104,7 +3104,7 @@ function buildCamp(road){EXTRA_OK.push([-75,640,175,828]);
   addSol(fx-.9,fz-.9,fx+.9,fz+.9,1);
   SPOTS.push({kind:'fn',x:fx,z:fz-2,y:0,acts:()=>[['Cook on the campfire 🔥',()=>openPanel('snack','camp')]]});
   /* river (big lake -> small lake) */
-  const rv=new THREE.CatmullRomCurve3([[-52,573],[-40,586],[-24,602],[-15,628],[-3,662],[20,700],[38,725],[54,746]].map(([x,z])=>new THREE.Vector3(x,0,z))).getSpacedPoints(120);
+  const rv=new THREE.CatmullRomCurve3([[-50,566],[-28,556],[-2,556],[10,574],[12,600],[10,630],[10,662],[22,700],[38,725],[54,746]].map(([x,z])=>new THREE.Vector3(x,0,z))).getSpacedPoints(120);
   const water=MS('#3d9be0',80,{specular:'#cfefff'});groundRibbon(rv,8,()=>.04,M('#d9c79a'));groundRibbon(rv,6,()=>.05,water);
   [[24,707],[40,722]].forEach(([x,z],i)=>{const b=new THREE.Group();bx(b,2.6,.2,9,0,.3,0,wd);[-1,1].forEach(s=>bx(b,.12,.9,9,s*1.3,.3,0,wd));b.position.set(x,0,z);b.rotation.y=i?-.3:-.6;g.add(b);});
   /* small lake */
@@ -4715,7 +4715,7 @@ function tidyRoads(){
   roadLink(-272,-405,-281,-403,9,0);      /* Funland road joins the highway curve */
   /* turning circles at the ends of roads */
   roadPad(-1086,-22,15,1);                /* Snowy Peaks Lodge */
-  roadPad(-174,550,9,0);hideRoadLamps();roadPad(-361,-266,9,0);roadPad(100,448,10,0);roadPad(0,-692,10,0);roadPad(-262,-435,9,0);roadPad(-46,662,9,0);}
+  roadPad(-171,551,9,0);hideRoadLamps();roadPad(-361,-266,9,0);roadPad(100,448,10,0);roadPad(0,-692,10,0);roadPad(-262,-435,9,0);roadPad(-46,662,9,0);}
 {const _bw=buildWorld;buildWorld=function(){const r=_bw.apply(this,arguments);try{tidyRoads();mapImg=null;}catch(e){console.error(e);}return r;};}
 
 function hideRoadLamps(){const onR=(x,z)=>ROADS.some(R=>{for(let i=1;i<R.pts.length;i++){const a=R.pts[i-1],b=R.pts[i],dx=b.x-a.x,dz=b.z-a.z,l2=dx*dx+dz*dz||1;let t=((x-a.x)*dx+(z-a.z)*dz)/l2;t=Math.max(0,Math.min(1,t));if(Math.hypot(a.x+dx*t-x,a.z+dz*t-z)<R.w/2)return true;}return false;});
@@ -4967,7 +4967,7 @@ const MP={lots:new Map(),/* lotId -> {uid,pid,n,sign,uids:[]} */land:{},/* uid -
   pend:null,told:new Set(),/* my car ask */gifts:new Map(),seenAsk:new Set(),seenGift:new Set(store.get('lul6.giftsGot')||[])};
 const mpUid=()=>window.FBX&&FBX.uid;
 /* which version of the game this is, so friends can check they match */
-const LUL_VER='12 Dec 9pm';
+const LUL_VER='13 Dec 9pm';
 {const cn=document.getElementById('cloudNote');if(cn){const v=document.createElement('p');v.id='verNote';v.style.cssText='font-size:11px;opacity:.55;margin:4px 0 0;text-align:center';v.textContent=`Version ${LUL_VER} · ${window.LUL_WEB?'website':'Claude'}`;cn.after(v);}}
 NET.ext=NET.ext||{};
 
